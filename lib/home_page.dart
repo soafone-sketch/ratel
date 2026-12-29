@@ -10,6 +10,8 @@ import 'player_page.dart';
 import 'player_service.dart';
 import 'series_page.dart';
 import 'sources_page.dart';
+import 'shell.dart';
+import 'themes.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.state, required this.player});
@@ -68,8 +70,9 @@ class _HomePageState extends State<HomePage> {
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 800;
-          return Scaffold(
+          return ThemedScaffold(
             appBar: AppBar(
+              leading: HomeLogo.of(context),
               title: Text(state.active?.name ?? 'Xtream et playlists'),
               actions: [
                 IconButton(

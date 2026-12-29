@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'models.dart';
+import 'shell.dart';
+import 'themes.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.state, required this.type});
@@ -60,8 +62,11 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final jellyfin = widget.type == SourceType.jellyfin;
-    return Scaffold(
-      appBar: AppBar(title: Text(jellyfin ? 'Jellyfin' : 'Navidrome')),
+    return ThemedScaffold(
+      appBar: AppBar(
+        leading: HomeLogo.of(context),
+        title: Text(jellyfin ? 'Jellyfin' : 'Navidrome'),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

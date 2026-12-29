@@ -1,6 +1,8 @@
 // Copyright (c) 2026 contributeurs RATEL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import 'equalizer_panel.dart';
@@ -10,6 +12,7 @@ import 'navidrome.dart';
 import 'navidrome_page.dart' show formatDuration;
 import 'player_service.dart';
 import 'playlist_dialogs.dart';
+import 'themes.dart';
 import 'visualizer.dart';
 import 'volume.dart';
 
@@ -52,9 +55,14 @@ class MiniPlayer extends StatelessWidget {
           return Material(
             color: Theme.of(context).colorScheme.surfaceContainerHigh,
             child: ListTile(
-              leading: SizedBox.square(
-                dimension: 44,
-                child: Cover(url: song.logo, icon: Icons.music_note),
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(
+                  RatelStyle.of(context).theme.radius / 2,
+                ),
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Cover(url: song.logo, icon: Icons.music_note),
+                ),
               ),
               title: Text(
                 song.title,
@@ -119,8 +127,40 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     if (mounted) setState(() => _fullScreen = false);
   }
 
+  /// Reprend les couleurs de la pochette derrière le contenu.
+  Widget _backdrop() => Positioned.fill(
+        child: ListenableBuilder(
+          listenable: player,
+          builder: (_, __) {
+            final cover = player.current?.logo ?? '';
+            if (cover.isEmpty) return const SizedBox.shrink();
+            return ExcludeSemantics(
+              child: RepaintBoundary(
+                child: ClipRect(
+                  child: Opacity(
+                    opacity: 0.3,
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(
+                        sigmaX: 40,
+                        sigmaY: 40,
+                        tileMode: TileMode.clamp,
+                      ),
+                      child: Image.network(
+                        cover,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ThemedScaffold(
         appBar: AppBar(
           title: const Text('Lecture en cours'),
           actions: [
@@ -138,7 +178,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             EqualizerButton(equalizer: player.equalizer),
           ],
         ),
-        body: SafeArea(
+        body: Stack(children: [
+          _backdrop(),
+          SafeArea(
           child: ListenableBuilder(
             listenable: player,
             builder: (context, _) {
@@ -159,9 +201,13 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                         : Center(
                             child: AspectRatio(
                               aspectRatio: 1,
-                              child: Cover(
-                                url: song.logo,
-                                icon: Icons.music_note,
+                              child: Card(
+                                clipBehavior: Clip.antiAlias,
+                                elevation: 8,
+                                child: Cover(
+                                  url: song.logo,
+                                  icon: Icons.music_note,
+                                ),
                               ),
                             ),
                           ),
@@ -218,7 +264,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               );
             },
           ),
-        ),
+          ),
+        ]),
       );
 }
 

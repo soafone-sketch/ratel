@@ -1,6 +1,7 @@
 // Copyright (c) 2021, 2022 Astroncia; 2023 yuki-chan-nya; 2026 contributeurs RATEL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -22,15 +23,18 @@ Future<void> main() async {
   final state = AppState(directory);
   final player = PlayerService();
   await state.init();
-  PcmTap.cleanUp();
+  unawaited(PcmTap.cleanUp());
   player.equalizer
     ..restore(state.equalizer)
     ..addListener(() => state.saveEqualizer(player.equalizer.toJson()));
-  if (isDesktop) {
-    await player.setVolume(state.volume);
-    player.player.stream.volume.listen(state.saveVolume);
-  }
   runApp(RatelApp(state: state, player: player));
+  // Après runApp : sous Linux, le lecteur n'est prêt qu'une fois la fenêtre
+  // affichée. L'attendre avant empêcherait la fenêtre de s'ouvrir.
+  if (isDesktop) {
+    unawaited(player.setVolume(state.volume).then((_) {
+      player.player.stream.volume.listen(state.saveVolume);
+    }));
+  }
   if (Platform.isAndroid) await startAudioHandler(player);
 }
 
@@ -66,18 +70,17 @@ class _RatelAppState extends State<RatelApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'RATEL',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFE2571E),
-          brightness: Brightness.dark,
-        ),
-        // Visible de loin, pour la télécommande.
-        focusColor: const Color(0x66E2571E),
+    return ValueListenableBuilder(
+      valueListenable: widget.state.appearance,
+      builder: (context, appearance, home) => MaterialApp(
+        title: 'RATEL',
+        debugShowCheckedModeBanner: false,
+        theme: appearance.theme.data(Brightness.light),
+        darkTheme: appearance.theme.data(Brightness.dark),
+        themeMode: appearance.theme.hasLight ? appearance.mode : ThemeMode.dark,
+        home: home,
       ),
-      home: Shell(state: widget.state, player: widget.player),
+      child: Shell(state: widget.state, player: widget.player),
     );
   }
 }

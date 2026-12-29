@@ -18,7 +18,52 @@ import 'navidrome.dart';
 import 'navidrome_page.dart';
 import 'player_service.dart';
 import 'playlist_dialogs.dart';
+import 'theme_page.dart';
+import 'themes.dart';
 import 'welcome_page.dart';
+
+/// Permet aux pages de revenir à l'accueil depuis le logo.
+class _ShellScope extends InheritedWidget {
+  const _ShellScope({
+    required this.goHome,
+    required this.wide,
+    required super.child,
+  });
+
+  final VoidCallback goHome;
+  final bool wide;
+
+  @override
+  bool updateShouldNotify(_ShellScope old) => old.wide != wide;
+}
+
+/// Logo en haut à gauche, qui ramène à l'accueil.
+class HomeLogo extends StatelessWidget {
+  const HomeLogo._(this.onPressed, this.size);
+
+  final VoidCallback onPressed;
+  final double size;
+
+  /// Pour la barre de titre d'une page. null si la barre latérale l'affiche.
+  static Widget? of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_ShellScope>();
+    if (scope == null || scope.wide) return null;
+    return HomeLogo._(scope.goHome, 34);
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'RATEL : accueil',
+        padding: const EdgeInsets.all(6),
+        onPressed: onPressed,
+        icon: Image.asset(
+          'branding/logo.png',
+          width: size,
+          height: size,
+          filterQuality: FilterQuality.medium,
+        ),
+      );
+}
 
 /// Accueil, puis les services avec une barre pour passer de l'un à l'autre.
 class Shell extends StatefulWidget {
@@ -205,6 +250,7 @@ class _ShellState extends State<Shell> {
                         (state.active ?? state.sources.first).name,
                 },
                 onSelect: _select,
+                onThemes: () => openThemes(context, state),
               ),
             ),
           ),
@@ -234,20 +280,32 @@ class _ShellState extends State<Shell> {
     final index = _service == null ? 0 : _service!.index + 1;
     void onDestination(int i) => _select(i == 0 ? null : Service.values[i - 1]);
 
-    return GamepadNavigator(
+    return _ShellScope(
+      goHome: () => _select(null),
+      wide: wide,
+      child: GamepadNavigator(
       onCommand: _onPad,
       child: PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: Scaffold(
+      child: ThemedScaffold(
         body: SafeArea(
           child: Row(children: [
             if (wide && _service != null)
               NavigationRail(
                 selectedIndex: index,
                 labelType: NavigationRailLabelType.all,
+                leading: HomeLogo._(() => _select(null), 48),
+                trailing: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: IconButton(
+                    tooltip: 'Apparence',
+                    onPressed: () => openThemes(context, state),
+                    icon: const Icon(Icons.palette_outlined),
+                  ),
+                ),
                 onDestinationSelected: onDestination,
                 destinations: [
                   const NavigationRailDestination(
@@ -286,6 +344,7 @@ class _ShellState extends State<Shell> {
                 ],
               ),
         ),
+      ),
       ),
     );
   }

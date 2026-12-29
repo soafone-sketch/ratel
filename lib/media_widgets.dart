@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'themes.dart';
 
 class Cover extends StatelessWidget {
   const Cover({super.key, required this.url, required this.icon});
@@ -26,7 +27,7 @@ class Cover extends StatelessWidget {
   }
 }
 
-class MediaCard extends StatelessWidget {
+class MediaCard extends StatefulWidget {
   const MediaCard({
     super.key,
     required this.title,
@@ -47,48 +48,109 @@ class MediaCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<MediaCard> createState() => _MediaCardState();
+}
+
+class _MediaCardState extends State<MediaCard> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    final small = Theme.of(context).textTheme.bodySmall;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Stack(children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(
-            child: Stack(fit: StackFit.expand, children: [
-              Cover(url: cover, icon: icon),
-              if (done)
-                const Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Icon(Icons.check_circle, size: 20),
-                ),
-            ]),
-          ),
-          if (progress > 0) LinearProgressIndicator(value: progress),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: small,
-                ),
-              ],
-            ),
-          ),
-        ]),
-        // Au-dessus de l'image, pour que le focus reste visible.
-        Positioned.fill(
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(onTap: onTap),
-          ),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final style = RatelStyle.of(context).theme;
+    final active = _hovered || _focused;
+    final radius = BorderRadius.circular(style.radius);
+    return AnimatedScale(
+      scale: active ? 1.04 : 1,
+      duration: const Duration(milliseconds: 140),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        margin: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            if (active)
+              BoxShadow(
+                color: style.glow
+                    ? colors.primary.withValues(alpha: 0.55)
+                    : Colors.black38,
+                blurRadius: style.glow ? 18 : 14,
+              ),
+          ],
         ),
-      ]),
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          shape: active
+              ? RoundedRectangleBorder(
+                  borderRadius: radius,
+                  side: BorderSide(
+                    color: colors.primary,
+                    width: _focused ? 3 : 1.5,
+                  ),
+                )
+              : null,
+          child: Stack(children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(
+                child: Stack(fit: StackFit.expand, children: [
+                  Cover(url: widget.cover, icon: widget.icon),
+                  if (widget.done)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: CircleAvatar(
+                        radius: 11,
+                        backgroundColor: colors.primary,
+                        child: Icon(
+                          Icons.check,
+                          size: 15,
+                          color: colors.onPrimary,
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+              if (widget.progress > 0)
+                LinearProgressIndicator(value: widget.progress),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      widget.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ]),
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: widget.onTap,
+                  onHover: (value) => setState(() => _hovered = value),
+                  onFocusChange: (value) => setState(() => _focused = value),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

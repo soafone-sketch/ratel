@@ -67,7 +67,7 @@ class JellyfinClient implements PlaybackReporter {
   /// Jellyfin 12 n'accepte plus que l'en-tête Authorization.
   static Map<String, String> _headers(String deviceId, [String token = '']) => {
         'Authorization': 'MediaBrowser Client="RATEL", '
-            'Device="RATEL", DeviceId="$deviceId", Version="0.5.0"'
+            'Device="RATEL", DeviceId="$deviceId", Version="0.6.0"'
             '${token.isEmpty ? '' : ', Token="$token"'}',
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -203,6 +203,16 @@ class JellyfinClient implements PlaybackReporter {
       if (id.isEmpty) return '';
     }
     return '${account.url}/Items/$id/Images/Primary?maxWidth=400&quality=85';
+  }
+
+  /// Image large pour la bannière d'accueil, ou l'affiche à défaut.
+  String backdrop(JellyfinItem item) {
+    String url(String id) =>
+        '${account.url}/Items/$id/Images/Backdrop?maxWidth=1600&quality=85';
+    final own = item.json['BackdropImageTags'];
+    if (own is List && own.isNotEmpty) return url(item.id);
+    final parent = text(item.json['ParentBackdropItemId']);
+    return parent.isEmpty ? image(item) : url(parent);
   }
 
   Channel toChannel(JellyfinItem item) => Channel(

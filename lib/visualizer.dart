@@ -14,6 +14,7 @@ import 'models.dart';
 import 'pcm_tap.dart';
 import 'player_service.dart';
 import 'spectrum.dart';
+import 'themes.dart';
 
 enum VisualizerStyle { bars, wave, circle }
 
@@ -286,7 +287,8 @@ class _VisualizerPageState extends State<VisualizerPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => DarkZone(
+        child: Scaffold(
         backgroundColor: Colors.black,
         body: SafeArea(
           child: Column(children: [
@@ -317,6 +319,7 @@ class _VisualizerPageState extends State<VisualizerPage> {
               ),
             ),
           ]),
+        ),
         ),
       );
 }

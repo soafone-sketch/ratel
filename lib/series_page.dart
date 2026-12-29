@@ -7,6 +7,7 @@ import 'app_state.dart';
 import 'models.dart';
 import 'player_page.dart';
 import 'player_service.dart';
+import 'themes.dart';
 
 class SeriesPage extends StatefulWidget {
   const SeriesPage({
@@ -30,7 +31,7 @@ class _SeriesPageState extends State<SeriesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ThemedScaffold(
       appBar: AppBar(title: Text(widget.series.title)),
       body: SafeArea(
         child: FutureBuilder<List<Channel>>(

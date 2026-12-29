@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'models.dart';
+import 'themes.dart';
 
 /// Renvoie true si une source a été ajoutée.
 Future<bool> showAddSource(BuildContext context, AppState state) async =>
@@ -47,7 +48,7 @@ class SourcesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ThemedScaffold(
       appBar: AppBar(title: const Text('Sources')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(context),

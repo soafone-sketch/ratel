@@ -10,6 +10,7 @@ import 'equalizer_panel.dart';
 import 'gamepad.dart';
 import 'models.dart';
 import 'player_service.dart';
+import 'themes.dart';
 
 /// Vidéo avec le titre et l'erreur éventuelle.
 class PlayerView extends StatelessWidget {
@@ -169,7 +170,8 @@ class _PlayerPageState extends State<PlayerPage> {
   @override
   Widget build(BuildContext context) {
     final player = widget.player;
-    return Focus(
+    return DarkZone(
+      child: Focus(
       onKeyEvent: _onKey,
       child: Scaffold(
         backgroundColor: Colors.black,
@@ -205,6 +207,7 @@ class _PlayerPageState extends State<PlayerPage> {
             child: Focus(autofocus: true, child: PlayerView(player: player)),
           ),
         ),
+      ),
       ),
     );
   }
