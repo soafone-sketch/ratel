@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev mpv
+      - run: sh packaging/linux-deps.sh
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: $CREATE --platforms=linux .
