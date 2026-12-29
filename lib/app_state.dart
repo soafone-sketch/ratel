@@ -5,13 +5,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/material.dart';
+
 import 'package:http/http.dart' as http;
 
 import 'jellyfin.dart';
 import 'models.dart';
 import 'navidrome.dart';
 import 'parsers.dart';
+import 'themes.dart';
 import 'xtream.dart';
 
 Playlist _parseText(String text) {
@@ -65,6 +68,18 @@ class AppState extends ChangeNotifier {
   /// Volume retenu sur ordinateur, de 0 à 100.
   double volume = 100;
 
+  final appearance = ValueNotifier<({AppTheme theme, ThemeMode mode})>(
+    (theme: AppTheme.ratel, mode: ThemeMode.dark),
+  );
+
+  void setAppearance({AppTheme? theme, ThemeMode? mode}) {
+    appearance.value = (
+      theme: theme ?? appearance.value.theme,
+      mode: mode ?? appearance.value.mode,
+    );
+    _saveSoon();
+  }
+
   /// Réglages de l'égaliseur.
   Map<String, dynamic>? equalizer;
   Source? active;
@@ -91,6 +106,11 @@ class AppState extends ChangeNotifier {
         favorites = (data['favorites'] as List).cast<String>().toSet();
         volume = (data['volume'] as num? ?? 100).toDouble();
         equalizer = data['equalizer'] as Map<String, dynamic>?;
+        appearance.value = (
+          theme: AppTheme.values.asNameMap()[data['theme']] ?? AppTheme.ratel,
+          mode: ThemeMode.values.asNameMap()[data['themeMode']] ??
+              ThemeMode.dark,
+        );
         for (final s in sources) {
           if (s.id == data['active']) active = s;
         }
@@ -180,6 +200,8 @@ class AppState extends ChangeNotifier {
         'favorites': favorites.toList(),
         'volume': volume,
         'equalizer': equalizer,
+        'theme': appearance.value.theme.name,
+        'themeMode': appearance.value.mode.name,
         'active': active?.id,
         'accounts': [
           if (jellyfin != null) jellyfin!.account.toJson(),

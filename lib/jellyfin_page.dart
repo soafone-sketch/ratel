@@ -8,6 +8,8 @@ import 'jellyfin.dart';
 import 'media_widgets.dart';
 import 'player_page.dart';
 import 'player_service.dart';
+import 'shell.dart';
+import 'themes.dart';
 
 IconData _icon(JellyfinItem item) => switch (item.type) {
       'Movie' => Icons.movie_outlined,
@@ -97,8 +99,9 @@ class _JellyfinPageState extends State<JellyfinPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ThemedScaffold(
       appBar: AppBar(
+        leading: HomeLogo.of(context),
         title: const Text('Jellyfin'),
         actions: [
           IconButton(
@@ -142,7 +145,20 @@ class _JellyfinPageState extends State<JellyfinPage> {
             );
           }
           final [views, resume, nextUp] = snapshot.data!;
+          final featured = [...resume, ...nextUp];
           return ListView(children: [
+            if (featured.isNotEmpty)
+              _Hero(
+                client: client,
+                item: featured.first,
+                onPlay: () => _open(
+                  context,
+                  client,
+                  widget.player,
+                  featured.first,
+                  [featured.first],
+                ),
+              ),
             _row('Bibliothèques', views, 170),
             _row('Reprendre', resume, 260),
             _row('À suivre', nextUp, 260),
@@ -173,6 +189,75 @@ class _JellyfinPageState extends State<JellyfinPage> {
   }
 }
 
+/// Grande bannière de l'élément à reprendre.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.client, required this.item, required this.onPlay});
+
+  final JellyfinClient client;
+  final JellyfinItem item;
+  final VoidCallback onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final started = item.progress > 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: 220,
+          child: Stack(fit: StackFit.expand, children: [
+            Image.network(
+              client.backdrop(item),
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.4),
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+            // Le texte blanc reste lisible sur toutes les images.
+            const TextShade(),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    item.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.headlineMedium
+                        ?.copyWith(color: Colors.white),
+                  ),
+                  Text(
+                    item.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge
+                        ?.copyWith(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: onPlay,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(started ? 'Reprendre' : 'Lire'),
+                  ),
+                ],
+              ),
+            ),
+            if (started)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: LinearProgressIndicator(value: item.progress),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class _FolderPage extends StatelessWidget {
   const _FolderPage({
     required this.client,
@@ -185,7 +270,7 @@ class _FolderPage extends StatelessWidget {
   final JellyfinItem folder;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ThemedScaffold(
         appBar: AppBar(title: Text(folder.name)),
         body: PagedGrid<JellyfinItem>(
           pageSize: JellyfinClient.pageSize,

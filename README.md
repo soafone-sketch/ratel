@@ -13,13 +13,40 @@
   <a href="https://github.com/soafone-sketch/ratel/releases/latest"><b>Télécharger la dernière version</b></a>
 </p>
 
-<!-- captures -->
+![Accueil : Jellyfin, Navidrome ou Xtream](docs/captures/accueil.jpg)
+
+## Aperçu
+
+### Six thèmes, en clair ou sombre
+
+| RATEL | Tron |
+|---|---|
+| ![Thème RATEL](docs/captures/theme-ratel.jpg) | ![Thème Tron](docs/captures/theme-tron.jpg) |
+| **Mint** | **Ubuntu** |
+| ![Thème Mint](docs/captures/theme-mint.jpg) | ![Thème Ubuntu](docs/captures/theme-ubuntu.jpg) |
+| **Windows** (clair) | **Apple** (clair) |
+| ![Thème Windows](docs/captures/theme-windows.jpg) | ![Thème Apple](docs/captures/theme-apple.jpg) |
+
+### Musique : visualiseur et égaliseur en surimpression
+
+![Spectre de la musique et égaliseur dix bandes](docs/captures/egaliseur.jpg)
+
+### TV en direct
+
+![Liste des chaînes et lecture](docs/captures/direct.jpg)
+
+### Sur téléphone
+
+![Accueil, albums Navidrome et lecture en cours](docs/captures/telephone.jpg)
+
+*Captures faites avec un serveur de démonstration : titres et pochettes sont inventés.*
 
 ## Fonctions
 
 **Partout**
 
 - Choix du service au lancement, puis passage de l'un à l'autre par une barre
+- Six thèmes, en clair, sombre ou automatique (icône palette)
 - Égaliseur dix bandes en surimpression, avec préréglages
 - Télécommande sur Android TV, manette de type Xbox sur Windows et Linux
 
@@ -144,4 +171,6 @@ RATEL est distribué sous licence [GPL-3.0 ou ultérieure](COPYING), comme yuki-
 - Copyright 2023 yuki-chan-nya
 - Copyright 2026 contributeurs RATEL
 
-Les mentions d'origine sont conservées dans [`licenses/`](licenses).
+Les mentions d'origine et les licences des polices (Inter, Rajdhani, Ubuntu) sont dans [`licenses/`](licenses).
+
+Les thèmes s'inspirent de styles connus. RATEL n'est lié ni à Disney, Linux Mint, Canonical, Microsoft ou Apple, ni à Jellyfin ou Navidrome.

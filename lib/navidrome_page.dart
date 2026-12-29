@@ -10,6 +10,8 @@ import 'models.dart';
 import 'navidrome.dart';
 import 'player_service.dart';
 import 'playlist_dialogs.dart';
+import 'shell.dart';
+import 'themes.dart';
 
 enum _Section {
   recent('Récents'),
@@ -30,7 +32,7 @@ void _openEntry(
 ) {
   Navigator.of(context).push(MaterialPageRoute<void>(
     builder: (_) => entry.type == MusicType.artist
-        ? Scaffold(
+        ? ThemedScaffold(
             appBar: AppBar(
               title: Text(entry.name),
               actions: [
@@ -119,8 +121,9 @@ class _NavidromePageState extends State<NavidromePage> {
   @override
   Widget build(BuildContext context) {
     final paged = _section.index <= _Section.all.index;
-    return Scaffold(
+    return ThemedScaffold(
       appBar: AppBar(
+        leading: HomeLogo.of(context),
         title: const Text('Navidrome'),
         actions: [
           IconButton(
@@ -454,7 +457,7 @@ class _SongsPageState extends State<_SongsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ThemedScaffold(
         appBar: AppBar(
           title: Text(_name),
           actions: [

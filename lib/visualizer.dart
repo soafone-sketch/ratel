@@ -14,6 +14,7 @@ import 'models.dart';
 import 'pcm_tap.dart';
 import 'player_service.dart';
 import 'spectrum.dart';
+import 'themes.dart';
 
 enum VisualizerStyle { bars, wave, circle }
 
@@ -115,6 +116,9 @@ class _VisualizerState extends State<Visualizer>
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
+          // Sans voile de couleur sur toute l'image.
+          focusColor: Colors.transparent,
+          hoverColor: Colors.transparent,
           onTap: () => setState(() {
             _style = VisualizerStyle
                 .values[(_style.index + 1) % VisualizerStyle.values.length];
@@ -286,7 +290,8 @@ class _VisualizerPageState extends State<VisualizerPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => DarkZone(
+        child: Scaffold(
         backgroundColor: Colors.black,
         body: SafeArea(
           child: Column(children: [
@@ -317,6 +322,7 @@ class _VisualizerPageState extends State<VisualizerPage> {
               ),
             ),
           ]),
+        ),
         ),
       );
 }

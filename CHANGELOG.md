@@ -1,5 +1,13 @@
 # Versions
 
+## 0.6.0
+
+- Six thèmes : RATEL, Tron, Mint, Ubuntu, Windows et Apple, en clair ou sombre
+- Nouvel écran d'accueil, bannière de reprise pour Jellyfin
+- Cartes animées, pochette en fond pendant l'écoute
+- Logo en haut à gauche, pour revenir à l'accueil
+- Linux : corrige la fenêtre qui ne s'ouvrait pas depuis la version 0.3.0
+
 ## 0.5.0
 
 - Le projet s'appelle désormais RATEL, avec un nouveau logo

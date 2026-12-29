@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'equalizer.dart';
 import 'gamepad.dart';
+import 'themes.dart';
 
 bool _open = false;
 
@@ -72,8 +73,12 @@ class EqualizerPanel extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: Material(
-          color: colors.surface.withValues(alpha: 0.88),
-          borderRadius: BorderRadius.circular(20),
+          color: colors.surface.withValues(alpha: 0.95),
+          shape: RoundedRectangleBorder(
+            borderRadius:
+                BorderRadius.circular(RatelStyle.of(context).theme.radius),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
           clipBehavior: Clip.antiAlias,
           child: ListenableBuilder(
             listenable: equalizer,
