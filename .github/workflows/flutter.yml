@@ -1,0 +1,114 @@
+name: RATEL
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publier la version indiquée dans pubspec.yaml
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ratel-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CREATE: flutter create --org fr.soafone --project-name ratel
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: $CREATE --platforms=android .
+      - run: python3 packaging/prepare.py android
+      - run: flutter build apk --release
+      - run: mv build/app/outputs/flutter-apk/app-release.apk ratel-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ratel-android
+          path: ratel-android.apk
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: $CREATE --platforms=windows .
+      - run: python packaging/prepare.py windows
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ratel-windows
+          path: build/windows/x64/runner/Release
+          if-no-files-found: error
+
+  linux:
+    # 24.04 : libmpv 2, comme les distributions actuelles.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev mpv
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: $CREATE --platforms=linux .
+      - run: python3 packaging/prepare.py linux
+      - run: flutter build linux --release
+      - run: |
+          cp -R build/linux/x64/release/bundle ratel
+          cp packaging/install-linux.sh ratel/install.sh
+          tar -czf ratel-linux.tar.gz ratel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ratel-linux
+          path: ratel-linux.tar.gz
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    needs: [test, android, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: files }
+      - run: |
+          version=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          mv files/ratel-windows RATEL
+          zip -qr ratel-windows.zip RATEL
+          gh release create "v$version" --target "$GITHUB_SHA" \
+            --title "RATEL $version" --notes-file notes.md \
+            files/ratel-android/ratel-android.apk ratel-windows.zip \
+            files/ratel-linux/ratel-linux.tar.gz
