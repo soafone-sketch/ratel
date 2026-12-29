@@ -377,8 +377,14 @@ enum AppTheme {
         backgroundColor: p.card,
         selectedColor: p.primary,
         checkmarkColor: p.onPrimary,
-        labelStyle: TextStyle(color: p.text, fontFamily: font),
-        secondaryLabelStyle: TextStyle(color: p.onPrimary, fontFamily: font),
+        labelStyle: base.textTheme.labelLarge?.copyWith(
+          color: p.text,
+          fontSize: 14,
+        ),
+        secondaryLabelStyle: base.textTheme.labelLarge?.copyWith(
+          color: p.onPrimary,
+          fontSize: 14,
+        ),
         side: border,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius >= 16 ? 20 : radius),

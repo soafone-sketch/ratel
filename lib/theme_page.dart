@@ -144,6 +144,7 @@ class _Preview extends StatelessWidget {
                               color: theme.glow
                                   ? colors.primary
                                   : colors.onSurface,
+                              fontSize: 20,
                               letterSpacing: theme.glow ? 2 : null,
                             ),
                           ),
