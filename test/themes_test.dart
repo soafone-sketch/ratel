@@ -59,16 +59,28 @@ void main() {
     expect(find.textContaining('toujours sombre'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    // Laisse passer la sauvegarde différée.
     await tester.pump(const Duration(seconds: 1));
-    final restored = await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      final next = AppState(directory);
-      await next.init();
-      return next;
-    });
-    expect(restored!.appearance.value.theme, AppTheme.tron);
+  });
+
+  test('Thème retrouvé au redémarrage, valeur inconnue ignorée', () async {
+    final directory = await Directory.systemTemp.createTemp('ratel');
+    addTearDown(() => directory.delete(recursive: true));
+    final state = AppState(directory);
+    await state.init();
+    state.setAppearance(theme: AppTheme.ubuntu, mode: ThemeMode.light);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    final next = AppState(directory);
+    await next.init();
+    expect(next.appearance.value.theme, AppTheme.ubuntu);
+    expect(next.appearance.value.mode, ThemeMode.light);
+
+    final file = File('${directory.path}/settings.json');
+    final text = await file.readAsString();
+    await file.writeAsString(text.replaceAll('ubuntu', 'inconnu'));
+    final other = AppState(directory);
+    await other.init();
+    expect(other.appearance.value.theme, AppTheme.ratel);
+    expect(other.error, isNull);
   });
 }

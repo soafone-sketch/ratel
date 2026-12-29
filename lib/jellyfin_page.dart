@@ -216,13 +216,7 @@ class _Hero extends StatelessWidget {
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
             // Le texte blanc reste lisible sur toutes les images.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xE6000000), Color(0x33000000)],
-                ),
-              ),
-            ),
+            const TextShade(),
             Padding(
               padding: const EdgeInsets.all(20),
               child: Column(

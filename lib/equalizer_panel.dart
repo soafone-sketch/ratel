@@ -73,7 +73,7 @@ class EqualizerPanel extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: Material(
-          color: colors.surface.withValues(alpha: 0.88),
+          color: colors.surface.withValues(alpha: 0.95),
           shape: RoundedRectangleBorder(
             borderRadius:
                 BorderRadius.circular(RatelStyle.of(context).theme.radius),

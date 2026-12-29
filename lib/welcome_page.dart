@@ -8,7 +8,7 @@ import 'themes.dart';
 enum Service {
   jellyfin('Jellyfin', 'Films, séries et musique', Icons.movie_outlined),
   navidrome('Navidrome', 'Votre musique', Icons.library_music_outlined),
-  xtream('Xtream', 'TV en direct et playlists M3U', Icons.live_tv);
+  xtream('Xtream', 'TV et playlists M3U', Icons.live_tv);
 
   const Service(this.label, this.description, this.icon);
   final String label;

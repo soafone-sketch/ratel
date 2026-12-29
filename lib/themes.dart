@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import 'dart:math';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -339,6 +341,7 @@ enum AppTheme {
         centerTitle: centered,
         titleTextStyle: base.textTheme.titleLarge?.copyWith(
           color: glow ? p.primary : p.text,
+          fontSize: 22,
           fontWeight: FontWeight.w700,
           letterSpacing: glow ? 2 : null,
         ),
@@ -362,7 +365,12 @@ enum AppTheme {
         selectedIconTheme: IconThemeData(color: p.primary),
         selectedLabelTextStyle: base.textTheme.labelMedium?.copyWith(
           color: p.primary,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: base.textTheme.labelMedium?.copyWith(
+          color: p.muted,
+          fontSize: 12,
         ),
       ),
       chipTheme: ChipThemeData(
@@ -476,6 +484,41 @@ class ThemedScaffold extends StatelessWidget {
       );
 }
 
+/// Voile noir plus dense à gauche, sous le texte d'une bannière.
+class TextShade extends StatelessWidget {
+  const TextShade({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CustomPaint(painter: _ShadePainter());
+}
+
+class _ShadePainter extends CustomPainter {
+  const _ShadePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dark = Color(0xD9000000), light = Color(0x26000000);
+    canvas.drawVertices(
+      ui.Vertices(
+        ui.VertexMode.triangleStrip,
+        [
+          Offset.zero,
+          Offset(0, size.height),
+          Offset(size.width, 0),
+          Offset(size.width, size.height),
+        ],
+        colors: const [dark, dark, light, light],
+      ),
+      BlendMode.dst,
+      Paint(),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ShadePainter old) => false;
+}
+
 class ThemeBackground extends StatelessWidget {
   const ThemeBackground({super.key, required this.child});
 
@@ -495,8 +538,62 @@ class ThemeBackground extends StatelessWidget {
   }
 }
 
+/// Fonds calculés point par point puis agrandis : certains pilotes graphiques
+/// dessinent mal les dégradés.
+class _Backdrops extends ChangeNotifier {
+  static final instance = _Backdrops();
+  static const _size = 96;
+
+  final _images = <(AppTheme, Brightness), ui.Image?>{};
+
+  /// null tant que l'image n'est pas prête.
+  ui.Image? of(AppTheme theme, Brightness brightness) {
+    final key = (theme, brightness);
+    if (!_images.containsKey(key)) {
+      _images[key] = null;
+      ui.decodeImageFromPixels(
+        _pixels(theme._palette(brightness)),
+        _size,
+        _size,
+        ui.PixelFormat.rgba8888,
+        (image) {
+          _images[key] = image;
+          notifyListeners();
+        },
+      );
+    }
+    return _images[key];
+  }
+
+  static Uint8List _pixels(_Palette palette) {
+    final pixels = Uint8List(_size * _size * 4);
+    for (var y = 0; y < _size; y++) {
+      for (var x = 0; x < _size; x++) {
+        final u = x / (_size - 1), v = y / (_size - 1);
+        var color =
+            Color.lerp(palette.background.first, palette.background.last, v)!;
+        for (final (center, glow) in palette.glows) {
+          final dx = u - (center.x + 1) / 2, dy = v - (center.y + 1) / 2;
+          final fade = max(0.0, 1 - sqrt(dx * dx + dy * dy) / 0.85);
+          color = Color.alphaBlend(
+            glow.withValues(alpha: glow.a * fade * fade * (3 - 2 * fade)),
+            color,
+          );
+        }
+        final i = (y * _size + x) * 4;
+        pixels[i] = (color.r * 255).round();
+        pixels[i + 1] = (color.g * 255).round();
+        pixels[i + 2] = (color.b * 255).round();
+        pixels[i + 3] = 255;
+      }
+    }
+    return pixels;
+  }
+}
+
 class _BackgroundPainter extends CustomPainter {
-  _BackgroundPainter(this.theme, this.brightness);
+  _BackgroundPainter(this.theme, this.brightness)
+      : super(repaint: _Backdrops.instance);
 
   final AppTheme theme;
   final Brightness brightness;
@@ -507,24 +604,15 @@ class _BackgroundPainter extends CustomPainter {
     final area = Offset.zero & size;
     canvas
       ..clipRect(area)
-      ..drawRect(
+      ..drawRect(area, Paint()..color = palette.background.last);
+    final image = _Backdrops.instance.of(theme, brightness);
+    if (image != null) {
+      canvas.drawImageRect(
+        image,
+        // Sans les bords, que l'agrandissement assombrirait.
+        Rect.fromLTRB(1, 1, image.width - 1, image.height - 1),
         area,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: palette.background,
-          ).createShader(area),
-      );
-    for (final (alignment, color) in palette.glows) {
-      canvas.drawRect(
-        area,
-        Paint()
-          ..shader = RadialGradient(
-            center: alignment,
-            radius: 1.1,
-            colors: [color, color.withValues(alpha: 0)],
-          ).createShader(area),
+        Paint()..filterQuality = FilterQuality.high,
       );
     }
     if (theme.grid) _paintGrid(canvas, size, palette.primary);

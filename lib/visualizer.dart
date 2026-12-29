@@ -116,6 +116,9 @@ class _VisualizerState extends State<Visualizer>
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
+          // Sans voile de couleur sur toute l'image.
+          focusColor: Colors.transparent,
+          hoverColor: Colors.transparent,
           onTap: () => setState(() {
             _style = VisualizerStyle
                 .values[(_style.index + 1) % VisualizerStyle.values.length];
