@@ -78,25 +78,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: |
-          mkdir -p /c/out /c/diag
-          cat > /c/diag/t.ps1 <<'P'
-          param([string]$Out)
-          "ok" | Out-File $Out
-          P
-          cat > /c/diag/d.dart <<'P'
-          import 'dart:io';
-          void main() async {
-            final ps = r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe';
-            for (final (name, mode, hidden) in [('a', ProcessStartMode.detached, true), ('b', ProcessStartMode.detached, false), ('c', ProcessStartMode.normal, true)]) {
-              final p = await Process.start(ps, ['-NoProfile', '-ExecutionPolicy', 'Bypass', if (hidden) ...['-WindowStyle', 'Hidden'], '-File', r'C:\diag\t.ps1', '-Out', 'C:\\diag\\$name.txt'], mode: mode);
-              if (mode == ProcessStartMode.normal) { p.stderr.listen(stderr.add); p.stdout.listen(stdout.add); }
-              await Future.delayed(const Duration(seconds: 8));
-              print('$name ${File('C:\\diag\\$name.txt').existsSync()}');
-            }
-            exit(0);
-          }
-          P
-          dart run /c/diag/d.dart > /c/out/diag.txt 2>&1 || true
+          mkdir -p /c/out
           flutter test --reporter expanded test/updater_test.dart > /c/out/report.txt 2>&1 || true
           $CREATE --platforms=windows . > /dev/null
           python packaging/prepare.py windows
@@ -220,12 +202,11 @@ jobs:
                   if version() == to: break
                   ns = nodes(); names = [x[0] for x in ns if x[0]]
                   print(i, version(), names[:14])
-                  for label in ["Wait", "Mettre à jour", "Settings", "Allow from this source", "Update", "Install", "Update anyway", "Install anyway"]:
+                  for label in ["Wait", "Mettre à jour", "Update", "Settings", "Allow from this source", "Install", "Update anyway", "Install anyway"]:
                       hit = [x for x in ns if x[0] == label]
                       if hit and label not in clicked:
                           print("  clic", label); shell(f"input tap {hit[-1][2]} {hit[-1][3]}"); (label == "Wait" or clicked.add(label))
                           time.sleep(3); shot(label.replace(" ", "_").replace("à", "a"))
-                          if label == "Allow from this source": shell("input keyevent 4"); time.sleep(3); shot("retour"); clicked.discard("Mettre à jour")
                           break
                   else: time.sleep(3)
               time.sleep(4); print("version", version(), "clics", clicked); shot("fin")
