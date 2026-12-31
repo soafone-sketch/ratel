@@ -33,7 +33,7 @@ Future<void> main() async {
     beforeInstall: state.prepareUpdate,
   );
   runApp(RatelApp(state: state, player: player, updater: updater));
-  if (state.checkUpdates) unawaited(updater.check(quiet: true));
+  if (state.checkUpdates) unawaited(updater.checkSometimes());
   // Après runApp : sous Linux, le lecteur n'est prêt qu'une fois la fenêtre
   // affichée. L'attendre avant empêcherait la fenêtre de s'ouvrir.
   if (isDesktop) {
@@ -66,7 +66,12 @@ class _RatelAppState extends State<RatelApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onHide: () {
+    _lifecycle = AppLifecycleListener(onResume: () {
+      // Android garde l'appli ouverte des jours entiers.
+      if (widget.state.checkUpdates) {
+        unawaited(widget.updater.checkSometimes());
+      }
+    }, onHide: () {
       // Sur ordinateur, réduire la fenêtre ne coupe pas la lecture.
       // La musique, elle, continue en arrière-plan.
       final music = widget.player.current?.isMusic ?? false;

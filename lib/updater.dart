@@ -139,9 +139,22 @@ class Updater extends ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime? _lastCheck;
+
+  /// Vérifie en silence, sauf si c'est déjà fait depuis moins de 12 heures.
+  Future<void> checkSometimes() async {
+    final last = _lastCheck;
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(hours: 12)) {
+      return;
+    }
+    await check(quiet: true);
+  }
+
   /// [quiet] : au démarrage, une absence de réseau n'est pas signalée.
   Future<void> check({bool quiet = false}) async {
     if (step != UpdateStep.idle) return;
+    _lastCheck = DateTime.now();
     _set(UpdateStep.checking);
     try {
       final response = await _client.get(Uri.parse(_feed), headers: {
