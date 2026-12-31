@@ -1,6 +1,6 @@
 name: Essai Linux
 
-# Temporaire : dépose la version Linux sur la branche preview-build.
+# Temporaire : dépose la version Linux compilée sur la branche preview-build.
 on:
   push:
     branches: [jellyfin-filters]
