@@ -22,13 +22,13 @@ class WelcomePage extends StatelessWidget {
     super.key,
     required this.accounts,
     required this.onSelect,
-    this.onThemes,
+    this.onSettings,
   });
 
   /// Nom du compte de chaque service déjà configuré.
   final Map<Service, String> accounts;
   final ValueChanged<Service> onSelect;
-  final VoidCallback? onThemes;
+  final VoidCallback? onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -78,14 +78,14 @@ class WelcomePage extends StatelessWidget {
               ]),
             ),
           ),
-          if (onThemes != null)
+          if (onSettings != null)
             Positioned(
               top: 8,
               right: 8,
               child: IconButton(
-                tooltip: 'Apparence',
-                onPressed: onThemes,
-                icon: const Icon(Icons.palette_outlined),
+                tooltip: 'Réglages',
+                onPressed: onSettings,
+                icon: const Icon(Icons.settings_outlined),
               ),
             ),
         ]);

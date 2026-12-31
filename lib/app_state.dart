@@ -80,6 +80,15 @@ class AppState extends ChangeNotifier {
     _saveSoon();
   }
 
+  /// Cherche une nouvelle version au démarrage.
+  bool checkUpdates = true;
+
+  void setCheckUpdates(bool value) {
+    checkUpdates = value;
+    notifyListeners();
+    _saveSoon();
+  }
+
   /// Réglages de l'égaliseur.
   Map<String, dynamic>? equalizer;
   Source? active;
@@ -91,20 +100,21 @@ class AppState extends ChangeNotifier {
   int _request = 0;
 
   File get _settings => File('${directory.path}/settings.json');
+  File get _previous => File('${directory.path}/settings.previous.json');
   File _cache(Source s) => File('${directory.path}/playlist_${s.id}.json');
 
   Future<void> init() async {
     await directory.create(recursive: true);
     try {
-      if (await _settings.exists()) {
-        final data = jsonDecode(await _settings.readAsString())
-            as Map<String, dynamic>;
+      final data = await _read();
+      if (data != null) {
         sources = [
           for (final s in data['sources'] as List)
             Source.fromJson(s as Map<String, dynamic>),
         ];
         favorites = (data['favorites'] as List).cast<String>().toSet();
         volume = (data['volume'] as num? ?? 100).toDouble();
+        checkUpdates = data['checkUpdates'] as bool? ?? true;
         equalizer = data['equalizer'] as Map<String, dynamic>?;
         appearance.value = (
           theme: AppTheme.values.asNameMap()[data['theme']] ?? AppTheme.ratel,
@@ -122,6 +132,29 @@ class AppState extends ChangeNotifier {
       error = 'Réglages illisibles : ajoutez à nouveau votre source.';
     }
     notifyListeners();
+  }
+
+  /// Réglages enregistrés, ou la copie faite avant la dernière mise à jour
+  /// s'ils sont abîmés. null au tout premier démarrage.
+  Future<Map<String, dynamic>?> _read() async {
+    Object? failure;
+    for (final file in [_settings, _previous]) {
+      try {
+        if (!await file.exists()) continue;
+        return jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      } catch (e) {
+        failure = e;
+      }
+    }
+    if (failure != null) throw failure;
+    return null;
+  }
+
+  /// Termine les enregistrements en attente et garde une copie des réglages.
+  Future<void> prepareUpdate() async {
+    _saveTimer?.cancel();
+    await _save();
+    await _settings.copy(_previous.path);
   }
 
   /// Charge la dernière source IPTV à la première ouverture de cet onglet.
@@ -199,6 +232,7 @@ class AppState extends ChangeNotifier {
         'sources': [for (final s in sources) s.toJson()],
         'favorites': favorites.toList(),
         'volume': volume,
+        'checkUpdates': checkUpdates,
         'equalizer': equalizer,
         'theme': appearance.value.theme.name,
         'themeMode': appearance.value.mode.name,

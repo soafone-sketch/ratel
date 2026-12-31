@@ -10,6 +10,7 @@ import 'jellyfin_filter.dart';
 import 'models.dart';
 import 'server.dart';
 import 'xtream.dart';
+import 'version.dart';
 
 class JellyfinItem {
   JellyfinItem(this.json);
@@ -78,7 +79,7 @@ class JellyfinClient implements PlaybackReporter {
   /// Jellyfin 12 n'accepte plus que l'en-tête Authorization.
   static Map<String, String> _headers(String deviceId, [String token = '']) => {
         'Authorization': 'MediaBrowser Client="RATEL", '
-            'Device="RATEL", DeviceId="$deviceId", Version="0.7.1"'
+            'Device="RATEL", DeviceId="$deviceId", Version="$appVersion"'
             '${token.isEmpty ? '' : ', Token="$token"'}',
         'Content-Type': 'application/json',
         'Accept': 'application/json',
