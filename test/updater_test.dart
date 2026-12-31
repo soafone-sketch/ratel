@@ -85,6 +85,24 @@ void main() {
     expect(updater.progress, 1);
   });
 
+  test('Vérification espacée au retour dans l’appli', () async {
+    var requests = 0;
+    final updater = Updater(
+      Directory('${_temporary().path}/update'),
+      client: MockClient((_) async {
+        requests++;
+        return http.Response(jsonEncode(_release()), 200);
+      }),
+      current: '1.2.0',
+      file: 'app.bin',
+    );
+    await updater.checkSometimes();
+    await updater.checkSometimes();
+    expect(requests, 1);
+    await updater.check();
+    expect(requests, 2);
+  });
+
   test('Fichier abîmé jamais installé', () async {
     final folder = Directory('${_temporary().path}/update');
     var installed = false;
