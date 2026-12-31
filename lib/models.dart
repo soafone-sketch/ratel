@@ -120,6 +120,18 @@ class Channel {
       );
 }
 
+/// Chaînes proposées à côté de [current] : celles du même groupe, ou toute la
+/// liste. Les séries n'y figurent pas, car elles ne se lisent pas directement.
+List<Channel> categoryOf(
+  List<Channel> catalog,
+  Channel current, {
+  required bool byGroup,
+}) =>
+    [
+      for (final c in catalog)
+        if (!c.isSeries && (!byGroup || c.group == current.group)) c,
+    ];
+
 class Playlist {
   Playlist(this.channels, {this.epgUrls = const []});
 

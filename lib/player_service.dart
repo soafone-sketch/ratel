@@ -11,6 +11,10 @@ import 'equalizer.dart';
 import 'models.dart';
 import 'xtream.dart';
 
+/// hover : ouvert par la souris, se referme quand elle s'en va.
+/// pinned : ouvert volontairement, au clavier, au bouton ou à la télécommande.
+enum ChannelPanelMode { closed, hover, pinned }
+
 class PlayerService extends ChangeNotifier {
   PlayerService() {
     controller = VideoController(player);
@@ -83,8 +87,69 @@ class PlayerService extends ChangeNotifier {
   String? error;
   int _retries = 0;
 
-  Future<void> play(Channel channel, List<Channel> queue) async {
+  final channelPanel = ValueNotifier(ChannelPanelMode.closed);
+
+  /// Liste d'où vient la lecture, dont on tire la catégorie en cours.
+  List<Channel> _catalog = const [];
+  bool _byGroup = false;
+  String _label = '';
+  List<Channel>? _category;
+  String? _categoryGroup;
+
+  /// Autres chaînes de la catégorie en cours, y compris celle-ci.
+  List<Channel> get category {
+    final channel = current;
+    if (channel == null || channel.isMusic) return const [];
+    // Une liste peut compter des dizaines de milliers de chaînes.
+    if (_category == null || _byGroup && _categoryGroup != channel.group) {
+      _category = categoryOf(_catalog, channel, byGroup: _byGroup);
+      _categoryGroup = channel.group;
+    }
+    return _category!;
+  }
+
+  bool get hasCategory => category.length > 1;
+
+  String get categoryLabel {
+    if (!_byGroup) return _label;
+    final group = current?.group ?? '';
+    return group.isEmpty ? 'Sans groupe' : group;
+  }
+
+  void toggleChannelPanel() {
+    if (channelPanel.value != ChannelPanelMode.closed) {
+      closeChannelPanel();
+    } else if (hasCategory) {
+      channelPanel.value = ChannelPanelMode.pinned;
+    }
+  }
+
+  void closeChannelPanel() => channelPanel.value = ChannelPanelMode.closed;
+
+  /// Lit une chaîne du menu ; précédent et suivant restent dans la catégorie.
+  Future<void> playFromCategory(Channel channel) async {
+    _queue = category;
+    if (channelPanel.value == ChannelPanelMode.pinned) closeChannelPanel();
+    if (channel.key == current?.key && error == null) return;
+    _retries = 0;
+    await _open(channel);
+  }
+
+  /// [catalog] : toute la liste d'origine, sans la recherche en cours. Avec
+  /// [byGroup], la catégorie est le groupe de la chaîne ; sinon toute la
+  /// liste, présentée sous le nom [label].
+  Future<void> play(
+    Channel channel,
+    List<Channel> queue, {
+    List<Channel>? catalog,
+    bool byGroup = false,
+    String label = 'Dans cette liste',
+  }) async {
     _queue = queue;
+    _catalog = catalog ?? queue;
+    _byGroup = byGroup;
+    _label = label;
+    _category = null;
     _retries = 0;
     await _open(channel);
   }
@@ -188,6 +253,7 @@ class PlayerService extends ChangeNotifier {
     _timer.cancel();
     _equalizerTimer?.cancel();
     equalizer.dispose();
+    channelPanel.dispose();
     for (final s in _subscriptions) {
       s.cancel();
     }

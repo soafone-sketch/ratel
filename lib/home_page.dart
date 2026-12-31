@@ -49,7 +49,12 @@ class _HomePageState extends State<HomePage> {
     ));
   }
 
-  void _activate(Channel channel, List<Channel> visible, bool wide) {
+  void _activate(
+    Channel channel,
+    List<Channel> visible,
+    List<Channel> section,
+    bool wide,
+  ) {
     if (channel.isSeries) {
       Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) =>
@@ -58,7 +63,15 @@ class _HomePageState extends State<HomePage> {
       return;
     }
     final alreadyPlaying = player.current?.key == channel.key;
-    if (!alreadyPlaying || player.error != null) player.play(channel, visible);
+    if (!alreadyPlaying || player.error != null) {
+      player.play(
+        channel,
+        visible,
+        catalog: section,
+        byGroup: _kind != null,
+        label: 'Favoris',
+      );
+    }
     // Sur grand écran, un second appui agrandit la vidéo.
     if (!wide || alreadyPlaying) _openPlayer();
   }
@@ -243,7 +256,7 @@ class _HomePageState extends State<HomePage> {
                             : Icons.star_border,
                       ),
                     ),
-                    onTap: () => _activate(channel, visible, wide),
+                    onTap: () => _activate(channel, visible, section, wide),
                     onLongPress: () => state.toggleFavorite(channel),
                     ),
                   );

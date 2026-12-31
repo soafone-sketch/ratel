@@ -31,9 +31,18 @@
 
 ![Spectre de la musique et égaliseur dix bandes](docs/captures/egaliseur.jpg)
 
+### Jellyfin : filtres et alphabet
+
+![Bibliothèque de films avec filtres et alphabet à droite](docs/captures/filtres.jpg)
+
 ### TV en direct
 
 ![Liste des chaînes et lecture](docs/captures/direct.jpg)
+
+Sur ordinateur, les autres chaînes de la catégorie apparaissent quand la souris
+va au bord droit :
+
+![Menu des chaînes par-dessus la vidéo](docs/captures/menu-chaines.jpg)
 
 ### Sur téléphone
 
@@ -52,7 +61,9 @@
 
 **Jellyfin**
 
-- Bibliothèques, recherche, reprise de lecture, épisode suivant automatique
+- Bibliothèques, reprise de lecture, épisode suivant automatique
+- Recherche générale ou dans une bibliothèque, filtres (type, genre, années, déjà vus, favoris) et tri
+- Alphabet à droite pour aller directement à une lettre
 - Choix de la piste audio et des sous-titres
 
 **Navidrome**
@@ -67,6 +78,7 @@
 - Comptes Xtream, playlists M3U/M3U8 et XSPF, par adresse ou fichier
 - Direct, films et séries, groupes, recherche et favoris
 - Relance automatique quand un direct coupe
+- Autres chaînes de la catégorie par-dessus la vidéo : approchez la souris du bord droit, ou touche L
 
 RATEL ne fournit aucune chaîne ni aucun contenu : il lit vos serveurs et vos playlists.
 

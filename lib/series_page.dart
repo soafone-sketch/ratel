@@ -54,7 +54,11 @@ class _SeriesPageState extends State<SeriesPage> {
                 leading: const Icon(Icons.play_arrow),
                 title: Text(episodes[index].title),
                 onTap: () {
-                  widget.player.play(episodes[index], episodes);
+                  widget.player.play(
+                    episodes[index],
+                    episodes,
+                    label: widget.series.title,
+                  );
                   Navigator.of(context, rootNavigator: true)
                       .push(MaterialPageRoute<void>(
                     builder: (_) => PlayerPage(player: widget.player),
