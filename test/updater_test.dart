@@ -202,6 +202,8 @@ void main() {
     for (var i = 0; i < 80 && download.existsSync(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
+    final log = File('${download.path}.log');
+    expect(log.existsSync() ? log.readAsBytesSync() : '', '');
     expect(_read('${target.path}/data/a'), 'nouveau');
     expect(executable.lengthSync(), File('$system\\whoami.exe').lengthSync());
     expect(Directory('${target.path}/.update').existsSync(), isFalse);

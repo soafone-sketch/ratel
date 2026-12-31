@@ -73,42 +73,44 @@ class UpdateBar extends StatelessWidget {
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  runSpacing: 4,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 620),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.system_update_alt, color: colors.primary),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Text(text, style: theme.textTheme.bodyLarge),
-                        ),
-                        const SizedBox(width: 12),
-                      ]),
-                    ),
-                    if (!busy)
-                      Row(mainAxisSize: MainAxisSize.min, children: [
-                        TextButton(
-                          onPressed: () => _showNotes(context, release),
-                          child: const Text('Nouveautés'),
-                        ),
-                        const SizedBox(width: 4),
-                        FilledButton(
-                          onPressed: updater.update,
-                          child: Text(updater.message == null
-                              ? 'Mettre à jour'
-                              : 'Réessayer'),
-                        ),
-                        IconButton(
-                          tooltip: 'Plus tard',
-                          onPressed: updater.dismiss,
-                          icon: const Icon(Icons.close),
-                        ),
-                      ]),
-                  ],
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 4,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 620),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.system_update_alt, color: colors.primary),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(text, style: theme.textTheme.bodyLarge),
+                          ),
+                          const SizedBox(width: 12),
+                        ]),
+                      ),
+                      if (!busy)
+                        Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
+                          TextButton(
+                            onPressed: () => _showNotes(context, release),
+                            child: const Text('Nouveautés'),
+                          ),
+                          FilledButton(
+                            onPressed: updater.update,
+                            child: Text(updater.message == null
+                                ? 'Mettre à jour'
+                                : 'Réessayer'),
+                          ),
+                          IconButton(
+                            tooltip: 'Plus tard',
+                            onPressed: updater.dismiss,
+                            icon: const Icon(Icons.close),
+                          ),
+                        ]),
+                    ],
+                  ),
                 ),
               ),
             ]),

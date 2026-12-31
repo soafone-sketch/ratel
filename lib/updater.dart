@@ -409,6 +409,7 @@ try {
     Move-Retry $item.FullName $place
   }
 } catch {
+  "$_" | Out-File -LiteralPath "$Download.log"
   foreach ($name in $done) {
     $place = Join-Path $target $name
     $old = Join-Path $backup $name
@@ -455,6 +456,7 @@ Future<Process> startWindowsScript({
       '-Download',
       native(folder),
     ],
-    mode: ProcessStartMode.detached,
+    // Pas « detached » : PowerShell ne démarre pas sans console. Le script
+    // continue de toute façon après la fermeture de l'application.
   );
 }
