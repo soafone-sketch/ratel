@@ -1,5 +1,12 @@
 # Versions
 
+## 0.8.0
+
+- Mises à jour automatiques : RATEL annonce les nouvelles versions et les
+  installe sans perdre vos comptes, serveurs, favoris et réglages
+- Android : signature fixe, il ne faut plus désinstaller l'ancienne version
+- Écran Réglages, qui réunit les thèmes et les mises à jour
+
 ## 0.7.1
 
 - Nouveau logo : une tête de ratel plus simple, nette même en petit

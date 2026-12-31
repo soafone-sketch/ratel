@@ -55,7 +55,8 @@ va au bord droit :
 **Partout**
 
 - Choix du service au lancement, puis passage de l'un à l'autre par une barre
-- Six thèmes, en clair, sombre ou automatique (icône palette)
+- Mises à jour automatiques, sans perdre ses réglages
+- Six thèmes, en clair, sombre ou automatique (icône des réglages)
 - Égaliseur dix bandes en surimpression, avec préréglages
 - Télécommande sur Android TV, manette de type Xbox sur Windows et Linux
 
@@ -95,7 +96,7 @@ Android 7.0 ou plus récent.
 
 Sur Android TV, transférez le fichier avec une clé USB ou une application d'envoi de fichiers.
 
-Si une mise à jour est refusée, désinstallez d'abord l'ancienne version. Vos comptes seront alors à ressaisir.
+Une version antérieure à 0.8.0 doit être désinstallée avant : sa signature était différente. C'est la dernière fois.
 
 ### Windows
 
@@ -126,6 +127,15 @@ Distribution 64 bits récente, avec libmpv 2 : Ubuntu 24.04, Debian 13, Fedora 4
    ```
 
 RATEL apparaît dans le menu des applications. Pour l'essayer sans l'installer, lancez `./ratel/ratel`. Pour le retirer : `./ratel/install.sh --uninstall`.
+
+## Mises à jour
+
+RATEL cherche une nouvelle version à chaque démarrage et l'annonce en bas de l'écran. **Mettre à jour** la télécharge depuis GitHub, vérifie le fichier et l'installe.
+
+- **Windows et Linux** : RATEL redémarre seul.
+- **Android** : confirmez l'installation, puis rouvrez RATEL. La première fois, Android demande d'autoriser RATEL à installer des applications.
+
+Comptes, serveurs, favoris et réglages sont conservés. La vérification au démarrage se désactive dans les réglages.
 
 ## Manette (Windows et Linux)
 
@@ -173,7 +183,9 @@ flutter run -d linux
 
 Remplacez `linux` par `android` ou `windows` selon le cas. Les tests se lancent avec `flutter test`.
 
-Pour publier une version : mettez à jour `pubspec.yaml` et `CHANGELOG.md`, puis lancez le workflow **RATEL** depuis l'onglet Actions en cochant la publication.
+Pour publier une version : mettez à jour `pubspec.yaml` et `CHANGELOG.md`, puis lancez le workflow **RATEL** depuis l'onglet Actions en cochant la publication. La version est aussi dans `lib/version.dart`.
+
+L'APK est signé avec le secret `ANDROID_KEY` du dépôt, au format `mot de passe:fichier PKCS12 en base64` (alias `ratel`). Gardez une copie de cette clé : sans elle, les appareils refuseraient les versions suivantes.
 
 ## Licence
 

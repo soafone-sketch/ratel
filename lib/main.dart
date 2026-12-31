@@ -14,6 +14,7 @@ import 'gamepad.dart';
 import 'pcm_tap.dart';
 import 'player_service.dart';
 import 'shell.dart';
+import 'updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +28,12 @@ Future<void> main() async {
   player.equalizer
     ..restore(state.equalizer)
     ..addListener(() => state.saveEqualizer(player.equalizer.toJson()));
-  runApp(RatelApp(state: state, player: player));
+  final updater = Updater(
+    Directory('${directory.path}/update'),
+    beforeInstall: state.prepareUpdate,
+  );
+  runApp(RatelApp(state: state, player: player, updater: updater));
+  if (state.checkUpdates) unawaited(updater.check(quiet: true));
   // Après runApp : sous Linux, le lecteur n'est prêt qu'une fois la fenêtre
   // affichée. L'attendre avant empêcherait la fenêtre de s'ouvrir.
   if (isDesktop) {
@@ -39,10 +45,16 @@ Future<void> main() async {
 }
 
 class RatelApp extends StatefulWidget {
-  const RatelApp({super.key, required this.state, required this.player});
+  const RatelApp({
+    super.key,
+    required this.state,
+    required this.player,
+    required this.updater,
+  });
 
   final AppState state;
   final PlayerService player;
+  final Updater updater;
 
   @override
   State<RatelApp> createState() => _RatelAppState();
@@ -80,7 +92,11 @@ class _RatelAppState extends State<RatelApp> {
         themeMode: appearance.theme.hasLight ? appearance.mode : ThemeMode.dark,
         home: home,
       ),
-      child: Shell(state: widget.state, player: widget.player),
+      child: Shell(
+        state: widget.state,
+        player: widget.player,
+        updater: widget.updater,
+      ),
     );
   }
 }

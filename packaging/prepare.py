@@ -2,6 +2,7 @@
 
 Usage : python3 packaging/prepare.py android|windows|linux
 """
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -35,10 +36,6 @@ def android():
         ),
         # Lecture de la musique en arrière-plan (audio_service).
         (
-            'android:name=".MainActivity"',
-            'android:name="com.ryanheise.audioservice.AudioServiceActivity"',
-        ),
-        (
             "</application>",
             """    <service
             android:name="com.ryanheise.audioservice.AudioService"
@@ -61,6 +58,8 @@ def android():
             "<application",
             """<uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-feature android:name="android.software.leanback" android:required="false"/>
@@ -73,6 +72,32 @@ def android():
     shutil.copytree(
         BRANDING / "android", ROOT / "android/app/src/main/res", dirs_exist_ok=True
     )
+
+
+    # Activité de RATEL : audio_service et installation des mises à jour.
+    shutil.copy(
+        ROOT / "packaging/android/MainActivity.kt",
+        ROOT / "android/app/src/main/kotlin/fr/soafone/ratel/MainActivity.kt",
+    )
+    # Clé de signature fixe : sans elle, Android refuse les mises à jour.
+    if os.environ.get("RATEL_KEYSTORE"):
+        edit(
+            "android/app/build.gradle.kts",
+            (
+                "    buildTypes {",
+                """    signingConfigs {
+        create("ratel") {
+            storeFile = file(System.getenv("RATEL_KEYSTORE"))
+            storePassword = System.getenv("RATEL_KEYSTORE_PASSWORD")
+            keyAlias = "ratel"
+            keyPassword = System.getenv("RATEL_KEYSTORE_PASSWORD")
+        }
+    }
+
+    buildTypes {""",
+            ),
+            ('signingConfigs.getByName("debug")', 'signingConfigs.getByName("ratel")'),
+        )
 
 
 def windows():

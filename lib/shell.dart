@@ -18,8 +18,10 @@ import 'navidrome.dart';
 import 'navidrome_page.dart';
 import 'player_service.dart';
 import 'playlist_dialogs.dart';
-import 'theme_page.dart';
+import 'settings_page.dart';
 import 'themes.dart';
+import 'update_widgets.dart';
+import 'updater.dart';
 import 'welcome_page.dart';
 
 /// Permet aux pages de revenir à l'accueil depuis le logo.
@@ -67,10 +69,16 @@ class HomeLogo extends StatelessWidget {
 
 /// Accueil, puis les services avec une barre pour passer de l'un à l'autre.
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.player});
+  const Shell({
+    super.key,
+    required this.state,
+    required this.player,
+    required this.updater,
+  });
 
   final AppState state;
   final PlayerService player;
+  final Updater updater;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -201,6 +209,8 @@ class _ShellState extends State<Shell> {
     await state.logout(type);
   }
 
+  void _openSettings() => openSettings(context, state, widget.updater);
+
   Widget _root(Service service) => ListenableBuilder(
         listenable: state,
         builder: (_, __) {
@@ -250,7 +260,7 @@ class _ShellState extends State<Shell> {
                         (state.active ?? state.sources.first).name,
                 },
                 onSelect: _select,
-                onThemes: () => openThemes(context, state),
+                onSettings: _openSettings,
               ),
             ),
           ),
@@ -301,9 +311,9 @@ class _ShellState extends State<Shell> {
                 trailing: Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: IconButton(
-                    tooltip: 'Apparence',
-                    onPressed: () => openThemes(context, state),
-                    icon: const Icon(Icons.palette_outlined),
+                    tooltip: 'Réglages',
+                    onPressed: _openSettings,
+                    icon: const Icon(Icons.settings_outlined),
                   ),
                 ),
                 onDestinationSelected: onDestination,
@@ -324,6 +334,7 @@ class _ShellState extends State<Shell> {
               key: const ValueKey('content'),
               child: Column(children: [
                 Expanded(child: _content()),
+                UpdateBar(updater: widget.updater),
                 MiniPlayer(player: player),
               ]),
             ),

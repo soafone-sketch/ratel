@@ -6,8 +6,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ratel/app_state.dart';
-import 'package:ratel/theme_page.dart';
+import 'package:ratel/settings_page.dart';
 import 'package:ratel/themes.dart';
+import 'package:ratel/updater.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
@@ -51,7 +52,10 @@ void main() {
         themeMode: appearance.mode,
         home: child,
       ),
-      child: ThemePage(state: state),
+      child: SettingsPage(
+        state: state,
+        updater: Updater(Directory('${directory.path}/update')),
+      ),
     ));
     await tester.tap(find.text('Tron'));
     await tester.pumpAndSettle();
