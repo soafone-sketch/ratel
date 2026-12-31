@@ -58,7 +58,9 @@ class MainActivity : AudioServiceActivity() {
                         @Suppress("DEPRECATION")
                         val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                         try {
-                            startActivity(confirm)
+                            // À part, pour ne pas retrouver ces écrans en
+                            // rouvrant RATEL.
+                            startActivity(confirm!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         } catch (e: Exception) {
                             finish("failed", e.message)
                         }
