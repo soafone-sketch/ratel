@@ -1,5 +1,13 @@
 # Versions
 
+## 0.7.0
+
+- Jellyfin : filtres par type, genre, années, déjà vus et favoris, et tri
+- Jellyfin : alphabet à droite des bibliothèques pour aller à une lettre
+- Jellyfin : recherche à l'intérieur d'une bibliothèque
+- Lecteur : menu des autres chaînes de la catégorie en approchant la souris du
+  bord droit, repris de yuki-iptv
+
 ## 0.6.0
 
 - Six thèmes : RATEL, Tron, Mint, Ubuntu, Windows et Apple, en clair ou sombre

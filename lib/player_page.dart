@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import 'channel_panel.dart';
 import 'equalizer_panel.dart';
 import 'gamepad.dart';
 import 'models.dart';
@@ -31,7 +32,16 @@ class PlayerView extends StatelessWidget {
         return Column(children: [
           Expanded(
             child: Stack(fit: StackFit.expand, children: [
-              Video(controller: player.controller),
+              Video(
+                controller: player.controller,
+                // Dans les contrôles, le menu des chaînes suit la vidéo
+                // jusqu'en plein écran.
+                controls: (state) => ChannelOverlay(
+                  player: player,
+                  always: onExpand == null,
+                  child: AdaptiveVideoControls(state),
+                ),
+              ),
               if (player.error != null)
                 Center(
                   child: Card(
@@ -76,13 +86,42 @@ class PlayerPage extends StatefulWidget {
 }
 
 class _PlayerPageState extends State<PlayerPage> {
-  /// Télécommande : OK met en pause ; haut/bas change de chaîne en direct,
-  /// gauche/droite avance ou recule dans un film.
+  bool get _panelOpen =>
+      widget.player.channelPanel.value == ChannelPanelMode.pinned;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.player.channelPanel.addListener(_onPanel);
+  }
+
+  @override
+  void dispose() {
+    widget.player.channelPanel.removeListener(_onPanel);
+    widget.player.closeChannelPanel();
+    super.dispose();
+  }
+
+  void _onPanel() => setState(() {});
+
+  /// Télécommande : OK met en pause. En direct, haut/bas change de chaîne et
+  /// droite ouvre la liste. Dans un film, gauche/droite avance ou recule.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final live = widget.player.current?.kind == MediaKind.live;
-    if (key == LogicalKeyboardKey.channelUp ||
+    if (_panelOpen) {
+      // Le menu a la main : les flèches y choisissent une chaîne.
+      if (key == LogicalKeyboardKey.arrowLeft ||
+          key == LogicalKeyboardKey.escape) {
+        widget.player.closeChannelPanel();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+    if (live && key == LogicalKeyboardKey.arrowRight) {
+      widget.player.toggleChannelPanel();
+    } else if (key == LogicalKeyboardKey.channelUp ||
         key == LogicalKeyboardKey.pageUp ||
         live && key == LogicalKeyboardKey.arrowUp) {
       widget.player.step(-1);
@@ -111,7 +150,10 @@ class _PlayerPageState extends State<PlayerPage> {
   bool _onPad(PadCommand command) {
     final player = widget.player;
     final live = player.current?.kind == MediaKind.live;
+    if (_panelOpen) return false;
     switch (command) {
+      case PadCommand.right when live:
+        player.toggleChannelPanel();
       case PadCommand.activate:
         player.player.playOrPause();
       case PadCommand.up when live:
@@ -170,7 +212,12 @@ class _PlayerPageState extends State<PlayerPage> {
   @override
   Widget build(BuildContext context) {
     final player = widget.player;
-    return DarkZone(
+    return PopScope(
+      canPop: !_panelOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) player.closeChannelPanel();
+      },
+      child: DarkZone(
       child: Focus(
       onKeyEvent: _onKey,
       child: Scaffold(
@@ -182,6 +229,16 @@ class _PlayerPageState extends State<PlayerPage> {
             builder: (_, __) => Text(player.current?.title ?? ''),
           ),
           actions: [
+            ListenableBuilder(
+              listenable: player,
+              builder: (_, __) => IconButton(
+                tooltip: 'Autres chaînes de la catégorie (L)',
+                isSelected: _panelOpen,
+                onPressed:
+                    player.hasCategory ? player.toggleChannelPanel : null,
+                icon: const Icon(Icons.view_list),
+              ),
+            ),
             EqualizerButton(equalizer: player.equalizer),
             IconButton(
               tooltip: 'Audio et sous-titres',
@@ -207,6 +264,7 @@ class _PlayerPageState extends State<PlayerPage> {
             child: Focus(autofocus: true, child: PlayerView(player: player)),
           ),
         ),
+      ),
       ),
       ),
     );

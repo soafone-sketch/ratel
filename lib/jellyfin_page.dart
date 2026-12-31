@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'jellyfin.dart';
+import 'jellyfin_browser.dart';
 import 'media_widgets.dart';
 import 'player_page.dart';
 import 'player_service.dart';
@@ -27,7 +28,9 @@ void _open(
   if (!item.isPlayable) {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) =>
-          _FolderPage(client: client, player: player, folder: item),
+          item.isLibrary
+              ? _LibraryPage(client: client, player: player, library: item)
+              : _FolderPage(client: client, player: player, folder: item),
     ));
     return;
   }
@@ -35,7 +38,11 @@ void _open(
     for (final s in siblings)
       if (s.isPlayable) client.toChannel(s),
   ];
-  player.play(client.toChannel(item), queue);
+  player.play(
+    client.toChannel(item),
+    queue,
+    label: item.isEpisode ? item.subtitle : 'Dans cette liste',
+  );
   if (item.isAudio) return;
   Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
     builder: (_) => PlayerPage(player: player),
@@ -43,16 +50,17 @@ void _open(
 }
 
 class _ItemCard extends StatelessWidget {
-  const _ItemCard(this.client, this.player, this.items, this.index);
+  const _ItemCard(this.client, this.player, this.item, this.items);
 
   final JellyfinClient client;
   final PlayerService player;
+  final JellyfinItem item;
+
+  /// Éléments voisins, pour enchaîner la lecture.
   final List<JellyfinItem> items;
-  final int index;
 
   @override
   Widget build(BuildContext context) {
-    final item = items[index];
     return MediaCard(
       title: item.name,
       subtitle: item.subtitle,
@@ -121,11 +129,11 @@ class _JellyfinPageState extends State<JellyfinPage> {
         Expanded(
           child: _query.isEmpty
               ? _buildHome()
-              : PagedGrid<JellyfinItem>(
-                  key: ValueKey(_query),
-                  load: (_) => client.search(_query),
-                  itemBuilder: (_, items, index) =>
-                      _ItemCard(client, widget.player, items, index),
+              : JellyfinBrowser(
+                  client: client,
+                  query: _query,
+                  itemBuilder: (item, items) =>
+                      _ItemCard(client, widget.player, item, items),
                 ),
         ),
       ]),
@@ -181,7 +189,7 @@ class _JellyfinPageState extends State<JellyfinPage> {
           itemCount: items.length,
           itemBuilder: (_, index) => SizedBox(
             width: 170,
-            child: _ItemCard(client, widget.player, items, index),
+            child: _ItemCard(client, widget.player, items[index], items),
           ),
         ),
       ),
@@ -258,6 +266,42 @@ class _Hero extends StatelessWidget {
   }
 }
 
+class _LibraryPage extends StatefulWidget {
+  const _LibraryPage({
+    required this.client,
+    required this.player,
+    required this.library,
+  });
+
+  final JellyfinClient client;
+  final PlayerService player;
+  final JellyfinItem library;
+
+  @override
+  State<_LibraryPage> createState() => _LibraryPageState();
+}
+
+class _LibraryPageState extends State<_LibraryPage> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) => ThemedScaffold(
+        appBar: AppBar(title: Text(widget.library.name)),
+        body: Column(children: [
+          SearchField(onSubmit: (value) => setState(() => _query = value)),
+          Expanded(
+            child: JellyfinBrowser(
+              client: widget.client,
+              library: widget.library,
+              query: _query,
+              itemBuilder: (item, items) =>
+                  _ItemCard(widget.client, widget.player, item, items),
+            ),
+          ),
+        ]),
+      );
+}
+
 class _FolderPage extends StatelessWidget {
   const _FolderPage({
     required this.client,
@@ -276,7 +320,7 @@ class _FolderPage extends StatelessWidget {
           pageSize: JellyfinClient.pageSize,
           load: (offset) => client.children(folder, offset),
           itemBuilder: (_, items, index) =>
-              _ItemCard(client, player, items, index),
+              _ItemCard(client, player, items[index], items),
         ),
       );
 }

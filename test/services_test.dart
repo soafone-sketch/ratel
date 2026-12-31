@@ -52,8 +52,8 @@ void main() {
               'RunTimeTicks': 600000000,
               'UserData': {'PlaybackPositionTicks': 300000000},
             },
-            {'Id': 'x', 'Type': 'Episode', 'LocationType': 'Virtual'},
           ],
+          'TotalRecordCount': 1,
         });
       case '/Sessions/Playing/Stopped':
         return http.Response('', 204);
@@ -96,7 +96,8 @@ void main() {
     expect(jsonEncode(account.toJson()), isNot(contains('secret')));
 
     final client = JellyfinClient(account, server);
-    final items = await client.search('x');
+    final (items, total) = await client.browse(query: 'x');
+    expect(total, 1);
     expect(requests.last.headers['Authorization'], contains('Token="jeton"'));
     expect(items.single.name, 'S01E02 Début');
     expect(items.single.progress, 0.5);

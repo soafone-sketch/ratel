@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
+import 'jellyfin_filter.dart';
 import 'models.dart';
 import 'server.dart';
 import 'xtream.dart';
@@ -21,6 +22,16 @@ class JellyfinItem {
   bool get isFolder => json['IsFolder'] == true;
   bool get isAudio => json['MediaType'] == 'Audio';
   bool get isEpisode => type == 'Episode';
+
+  /// Grande bibliothèque, à parcourir avec les filtres et l'alphabet.
+  bool get isLibrary =>
+      const ['movies', 'tvshows', 'music'].contains(collection);
+
+  /// Titre de classement : « The Matrix » y devient « matrix ».
+  String get sortName {
+    final sort = text(json['SortName']);
+    return sort.isEmpty ? text(json['Name']) : sort;
+  }
   bool get isPlayable =>
       !isFolder && const ['Video', 'Audio'].contains(json['MediaType']);
 
@@ -67,7 +78,7 @@ class JellyfinClient implements PlaybackReporter {
   /// Jellyfin 12 n'accepte plus que l'en-tête Authorization.
   static Map<String, String> _headers(String deviceId, [String token = '']) => {
         'Authorization': 'MediaBrowser Client="RATEL", '
-            'Device="RATEL", DeviceId="$deviceId", Version="0.6.0"'
+            'Device="RATEL", DeviceId="$deviceId", Version="0.7.0"'
             '${token.isEmpty ? '' : ', Token="$token"'}',
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -169,29 +180,93 @@ class JellyfinClient implements PlaybackReporter {
       _items('/Shows/NextUp', const {'limit': '20'});
 
   Future<List<JellyfinItem>> children(JellyfinItem parent, int offset) {
-    final type = switch (parent.collection) {
-      'movies' => 'Movie',
-      'tvshows' => 'Series',
-      'music' => 'MusicAlbum',
-      _ => null,
-    };
     final ordered =
         const ['Series', 'Season', 'MusicAlbum'].contains(parent.type);
     return _items('/Items', {
       'parentId': parent.id,
-      if (type != null) ...{'recursive': 'true', 'includeItemTypes': type},
       'sortBy': ordered ? 'ParentIndexNumber,IndexNumber,SortName' : 'SortName',
       'startIndex': '$offset',
       'limit': '$pageSize',
     });
   }
 
-  Future<List<JellyfinItem>> search(String query) => _items('/Items', {
-        'searchTerm': query,
+  Map<String, String> _browseQuery(
+    JellyfinItem? library,
+    String query,
+    JellyfinFilter filter,
+  ) =>
+      {
+        'userId': _userId,
         'recursive': 'true',
-        'includeItemTypes': 'Movie,Series,Episode,MusicAlbum,Audio',
-        'limit': '$pageSize',
-      });
+        // Sans les épisodes annoncés mais absents, le total est exact.
+        'excludeLocationTypes': 'Virtual',
+        'includeItemTypes': switch (library?.collection) {
+          'movies' => 'Movie',
+          'tvshows' => 'Series',
+          'music' => 'MusicAlbum',
+          _ => filter.type?.value ?? 'Movie,Series,Episode,MusicAlbum,Audio',
+        },
+        if (library != null) 'parentId': library.id,
+        if (query.isNotEmpty) 'searchTerm': query,
+        ...filter.toQuery(),
+      };
+
+  /// Une page de bibliothèque ou de recherche, et le nombre total de résultats.
+  Future<(List<JellyfinItem>, int)> browse({
+    JellyfinItem? library,
+    String query = '',
+    JellyfinFilter filter = const JellyfinFilter(),
+    int offset = 0,
+  }) async {
+    final data = decodeJson(await _send('GET', '/Items', query: {
+      ..._browseQuery(library, query, filter),
+      'fields': 'SortName',
+      'startIndex': '$offset',
+      'limit': '$pageSize',
+    })) as Map;
+    final items = [for (final i in maps(data['Items'])) JellyfinItem(i)];
+    final total = data['TotalRecordCount'];
+    return (items, total is int ? total : offset + items.length);
+  }
+
+  /// Nombre de titres classés avant [letter], donc position du premier titre
+  /// qui commence par cette lettre.
+  Future<int> countBefore(
+    String letter, {
+    JellyfinItem? library,
+    String query = '',
+    JellyfinFilter filter = const JellyfinFilter(),
+  }) async {
+    final data = decodeJson(await _send('GET', '/Items', query: {
+      ..._browseQuery(library, query, filter),
+      'nameLessThan': letter,
+      'enableImages': 'false',
+      'enableUserData': 'false',
+      'limit': '1',
+    })) as Map;
+    final total = data['TotalRecordCount'];
+    return total is int ? total : 0;
+  }
+
+  /// Genres et années présents dans une bibliothèque, ou partout.
+  Future<(List<String>, List<int>)> choices(JellyfinItem? library) async {
+    final data = decodeJson(await _send('GET', '/Items/Filters', query: {
+      'userId': _userId,
+      if (library != null) 'parentId': library.id,
+      'includeItemTypes': switch (library?.collection) {
+        'movies' => 'Movie',
+        'tvshows' => 'Series',
+        'music' => 'MusicAlbum',
+        _ => 'Movie,Series',
+      },
+    })) as Map;
+    final genres = data['Genres'];
+    final years = data['Years'];
+    return (
+      genres is List ? (genres.whereType<String>().toList()..sort()) : <String>[],
+      years is List ? years.whereType<int>().toList() : <int>[],
+    );
+  }
 
   String image(JellyfinItem item) {
     final tags = item.json['ImageTags'];
