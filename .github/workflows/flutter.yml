@@ -46,6 +46,21 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: $CREATE --platforms=android .
+      # Secret ANDROID_KEY : « mot de passe:fichier de clés en base64 ».
+      # Sans lui (demandes de fusion), l'APK reçoit une clé jetable.
+      - env:
+          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          if [ -n "$ANDROID_KEY" ]; then
+            echo "::add-mask::${ANDROID_KEY%%:*}"
+            printf %s "${ANDROID_KEY#*:}" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/ratel.p12"
+            echo "RATEL_KEYSTORE=$RUNNER_TEMP/ratel.p12" >> "$GITHUB_ENV"
+            echo "RATEL_KEYSTORE_PASSWORD=${ANDROID_KEY%%:*}" >> "$GITHUB_ENV"
+          elif [ "$RELEASE" = true ]; then
+            echo "::error::Le secret ANDROID_KEY manque : les mises à jour Android seraient refusées."
+            exit 1
+          fi
       - run: python3 packaging/prepare.py android
       - run: flutter build apk --release
       - run: mv build/app/outputs/flutter-apk/app-release.apk ratel-android.apk
@@ -61,6 +76,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
+      - run: flutter test test/updater_test.dart
       - run: $CREATE --platforms=windows .
       - run: python packaging/prepare.py windows
       - run: flutter build windows --release
