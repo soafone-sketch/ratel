@@ -419,7 +419,10 @@ try {
     if (Test-Path -LiteralPath $old) { Move-Retry $old $place }
   }
 }
-Start-Process -FilePath $Exe -WorkingDirectory $target
+# Start-Process prendrait les crochets d'un chemin pour des jokers.
+$info = New-Object Diagnostics.ProcessStartInfo $Exe
+$info.WorkingDirectory = $target
+[Diagnostics.Process]::Start($info) | Out-Null
 Remove-Item -Recurse -Force -LiteralPath $work -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force -LiteralPath $Download -ErrorAction SilentlyContinue
 ''';

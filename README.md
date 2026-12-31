@@ -132,6 +132,8 @@ RATEL apparaît dans le menu des applications. Pour l'essayer sans l'installer, 
 
 RATEL cherche une nouvelle version à chaque démarrage et l'annonce en bas de l'écran. **Mettre à jour** la télécharge depuis GitHub, vérifie le fichier et l'installe.
 
+![Annonce d'une nouvelle version en bas de l'accueil](docs/captures/mise-a-jour.jpg)
+
 - **Windows et Linux** : RATEL redémarre seul.
 - **Android** : confirmez l'installation, puis rouvrez RATEL. La première fois, Android demande d'autoriser RATEL à installer des applications.
 
