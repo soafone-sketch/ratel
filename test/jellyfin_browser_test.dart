@@ -166,7 +166,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pumpAndSettle();
     expect(find.byType(CircleAvatar), findsNothing);
-    expect(find.text('Z19'), findsOneWidget);
+    expect(find.text('Z00'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -180,11 +180,15 @@ void main() {
     expect(find.text('A02'), findsOneWidget);
     expect(find.text('A03'), findsNothing);
 
+    await tester.ensureVisible(find.text('Effacer les filtres'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Effacer les filtres'));
     await tester.pumpAndSettle();
     expect(find.text('A03'), findsOneWidget);
     expect(find.byType(AlphabetBar), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Trier : Titre'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trier : Titre'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mieux notés'));

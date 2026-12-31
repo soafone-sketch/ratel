@@ -31,9 +31,18 @@
 
 ![Spectre de la musique et égaliseur dix bandes](docs/captures/egaliseur.jpg)
 
+### Jellyfin : filtres et alphabet
+
+![Bibliothèque de films avec filtres et alphabet à droite](docs/captures/filtres.jpg)
+
 ### TV en direct
 
 ![Liste des chaînes et lecture](docs/captures/direct.jpg)
+
+Sur ordinateur, les autres chaînes de la catégorie apparaissent quand la souris
+va au bord droit :
+
+![Menu des chaînes par-dessus la vidéo](docs/captures/menu-chaines.jpg)
 
 ### Sur téléphone
 
