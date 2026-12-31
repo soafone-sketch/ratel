@@ -78,7 +78,25 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: |
-          mkdir -p /c/out
+          mkdir -p /c/out /c/diag
+          cat > /c/diag/t.ps1 <<'P'
+          param([string]$Out)
+          "ok" | Out-File $Out
+          P
+          cat > /c/diag/d.dart <<'P'
+          import 'dart:io';
+          void main() async {
+            final ps = r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe';
+            for (final (name, mode, hidden) in [('a', ProcessStartMode.detached, true), ('b', ProcessStartMode.detached, false), ('c', ProcessStartMode.normal, true)]) {
+              final p = await Process.start(ps, ['-NoProfile', '-ExecutionPolicy', 'Bypass', if (hidden) ...['-WindowStyle', 'Hidden'], '-File', r'C:\diag\t.ps1', '-Out', 'C:\\diag\\$name.txt'], mode: mode);
+              if (mode == ProcessStartMode.normal) { p.stderr.listen(stderr.add); p.stdout.listen(stdout.add); }
+              await Future.delayed(const Duration(seconds: 8));
+              print('$name ${File('C:\\diag\\$name.txt').existsSync()}');
+            }
+            exit(0);
+          }
+          P
+          dart run /c/diag/d.dart > /c/out/diag.txt 2>&1 || true
           flutter test --reporter expanded test/updater_test.dart > /c/out/report.txt 2>&1 || true
           $CREATE --platforms=windows . > /dev/null
           python packaging/prepare.py windows
@@ -118,7 +136,7 @@ jobs:
           print("fenetre", w, r.right, r.bottom, p.x, p.y, pids())
           pyautogui.screenshot(r"C:\out\1.png")
           scale = u.GetDpiForWindow(w) / 96
-          pyautogui.click(p.x + r.right - int(110 * scale), p.y + r.bottom - int(28 * scale))
+          pyautogui.click(p.x + r.right - int(125 * scale), p.y + r.bottom - int(28 * scale))
           time.sleep(1); pyautogui.screenshot(r"C:\out\2.png")
           for i in range(60):
               time.sleep(1)
@@ -187,6 +205,7 @@ jobs:
               return out
           version = lambda: (re.search(r"versionName=(\S+)", shell("dumpsys package fr.soafone.ratel")) or [0, "?"])[1]
           print(adb("install", "0.8.0.apk")); adb("root"); time.sleep(3)
+          shell("settings put global hide_error_dialogs 1"); shell("settings put system screen_off_timeout 1800000")
           D = "/data/data/fr.soafone.ratel/files"
           shell("am start -n fr.soafone.ratel/.MainActivity"); time.sleep(12); shell("am force-stop fr.soafone.ratel")
           cfg = json.dumps({"sources": [], "favorites": ["1|essai"], "volume": 70, "active": None, "accounts": [{"id": "jellyfin", "name": "Camille", "type": "jellyfin", "url": "http://10.0.2.2:1", "username": "camille", "password": "x", "extra": "u|d"}]})
@@ -197,14 +216,14 @@ jobs:
           def update(to):
               feed(to); shell("am start -n fr.soafone.ratel/.MainActivity"); time.sleep(12); shot("annonce")
               clicked = set()
-              for i in range(40):
+              for i in range(30):
                   if version() == to: break
                   ns = nodes(); names = [x[0] for x in ns if x[0]]
                   print(i, version(), names[:14])
-                  for label in ["Mettre à jour", "Settings", "Allow from this source", "Update", "Install", "Update anyway", "Install anyway"]:
+                  for label in ["Wait", "Mettre à jour", "Settings", "Allow from this source", "Update", "Install", "Update anyway", "Install anyway"]:
                       hit = [x for x in ns if x[0] == label]
                       if hit and label not in clicked:
-                          print("  clic", label); shell(f"input tap {hit[-1][2]} {hit[-1][3]}"); clicked.add(label)
+                          print("  clic", label); shell(f"input tap {hit[-1][2]} {hit[-1][3]}"); (label == "Wait" or clicked.add(label))
                           time.sleep(3); shot(label.replace(" ", "_").replace("à", "a"))
                           if label == "Allow from this source": shell("input keyevent 4"); time.sleep(3); shot("retour"); clicked.discard("Mettre à jour")
                           break
