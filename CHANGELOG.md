@@ -1,5 +1,9 @@
 # Versions
 
+## 0.7.1
+
+- Nouveau logo : une tête de ratel plus simple, nette même en petit
+
 ## 0.7.0
 
 - Jellyfin : filtres par type, genre, années, déjà vus et favoris, et tri
