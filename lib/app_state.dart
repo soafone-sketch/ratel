@@ -95,6 +95,15 @@ class AppState extends ChangeNotifier {
     _saveSoon();
   }
 
+  /// Secondes de direct chargées avant de lancer une chaîne.
+  static const liveBuffers = [2, 5, 10, 15];
+  final liveBuffer = ValueNotifier<int>(5);
+
+  void setLiveBuffer(int seconds) {
+    liveBuffer.value = seconds;
+    _saveSoon();
+  }
+
   /// Cherche une nouvelle version au démarrage.
   bool checkUpdates = true;
 
@@ -135,6 +144,8 @@ class AppState extends ChangeNotifier {
         volume = (data['volume'] as num? ?? 100).toDouble();
         checkUpdates = data['checkUpdates'] as bool? ?? true;
         language.value = data['language'] as String? ?? '';
+        final buffer = data['liveBuffer'];
+        if (liveBuffers.contains(buffer)) liveBuffer.value = buffer as int;
         equalizer = data['equalizer'] as Map<String, dynamic>?;
         if (data['gamepad'] case final Map<String, dynamic> buttons) {
           gamepad.restore(buttons);
@@ -258,6 +269,7 @@ class AppState extends ChangeNotifier {
         'volume': volume,
         'checkUpdates': checkUpdates,
         'language': language.value,
+        'liveBuffer': liveBuffer.value,
         'equalizer': equalizer,
         'gamepad': gamepad.toJson(),
         'theme': appearance.value.theme.name,

@@ -17,6 +17,31 @@ import 'xtream.dart';
 /// pinned : ouvert volontairement, au clavier, au bouton ou à la télécommande.
 enum ChannelPanelMode { closed, hover, pinned }
 
+/// Réglages de mpv hors direct : la lecture démarre tout de suite.
+const _fileOptions = {
+  'cache-pause-initial': 'no',
+  'cache-pause-wait': '1',
+  'demuxer-max-bytes': '${32 << 20}',
+  'stream-lavf-o': '',
+};
+
+/// Réglages de mpv pour un direct. [seconds] d'avance absorbent les
+/// irrégularités du réseau, au départ comme après une coupure.
+@visibleForTesting
+Map<String, String> liveOptions(String url, int seconds) {
+  // Beaucoup de serveurs ferment la connexion de temps en temps. Reconnecter
+  // pendant que la réserve se vide rend la coupure invisible. Réservé au TS :
+  // une liste HLS se termine toujours, elle serait demandée sans fin.
+  final ts = Uri.tryParse(url)?.path.toLowerCase().endsWith('.ts') ?? false;
+  return {
+    'cache-pause-initial': 'yes',
+    'cache-pause-wait': '$seconds',
+    'demuxer-max-bytes': '${64 << 20}',
+    'stream-lavf-o': 'reconnect_streamed=1,reconnect_delay_max=5'
+        '${ts ? ',reconnect_at_eof=1' : ''}',
+  };
+}
+
 class PlayerService extends ChangeNotifier {
   PlayerService() {
     controller = VideoController(player);
@@ -92,6 +117,9 @@ class PlayerService extends ChangeNotifier {
   String? error;
   int _retries = 0;
 
+  /// Secondes de direct chargées avant la lecture.
+  int liveBuffer = 5;
+
   final channelPanel = ValueNotifier(ChannelPanelMode.closed);
 
   /// Liste d'où vient la lecture, dont on tire la catégorie en cours.
@@ -166,10 +194,12 @@ class PlayerService extends ChangeNotifier {
     _position = channel.start;
     notifyListeners();
     if (player.platform case final NativePlayer platform) {
-      // Direct : après une coupure du réseau, trois secondes d'avance évitent
-      // qu'elle se répète aussitôt.
-      final live = channel.kind == MediaKind.live;
-      await platform.setProperty('cache-pause-wait', live ? '3' : '1');
+      final options = channel.kind == MediaKind.live
+          ? liveOptions(channel.url, liveBuffer)
+          : _fileOptions;
+      for (final MapEntry(:key, :value) in options.entries) {
+        await platform.setProperty(key, value);
+      }
     }
     if (!identical(channel, current)) return;
     await player.open(Media(
@@ -233,8 +263,10 @@ class PlayerService extends ChangeNotifier {
     final channel = current;
     if (channel == null || channel.kind != MediaKind.live) return;
     if (_retries >= 3) return;
+    // La première fois tout de suite, puis en laissant souffler le serveur.
+    final delay = Duration(seconds: 3 * _retries);
     _retries++;
-    await Future<void>.delayed(Duration(seconds: 2 * _retries));
+    await Future<void>.delayed(delay);
     if (identical(channel, current)) await _open(channel);
   }
 

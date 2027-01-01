@@ -97,6 +97,9 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 28),
+                    _Heading(tr.tv),
+                    _BufferChoice(state: state),
+                    const SizedBox(height: 28),
                     _Heading(tr.language),
                     _LanguageTile(state: state),
                     const SizedBox(height: 28),
@@ -114,6 +117,34 @@ class SettingsPage extends StatelessWidget {
             ),
             UpdateBar(updater: updater),
           ]),
+        ),
+      );
+}
+
+class _BufferChoice extends StatelessWidget {
+  const _BufferChoice({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: state.liveBuffer,
+        builder: (context, current, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr.buffer, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final seconds in AppState.liveBuffers)
+                ChoiceChip(
+                  label: Text(tr.bufferSeconds(seconds)),
+                  selected: seconds == current,
+                  onSelected: (_) => state.setLiveBuffer(seconds),
+                ),
+            ]),
+            const SizedBox(height: 8),
+            Text(tr.bufferHelp, style: Theme.of(context).textTheme.bodySmall),
+          ],
         ),
       );
 }

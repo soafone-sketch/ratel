@@ -91,7 +91,7 @@ va au bord droit :
 - Direct, films et séries, groupes, recherche et favoris
 - Écran Programme : ce qui passe maintenant et les 24 heures suivantes, pour les favoris, toutes les chaînes ou un groupe
 - Programme en cours sous le nom de chaque chaîne (guide XMLTV de la source, ou guide Xtream)
-- Relance automatique quand un direct coupe
+- Réserve réglable contre les coupures, et reconnexion automatique quand un direct coupe
 - Autres chaînes de la catégorie par-dessus la vidéo : approchez la souris du bord droit, ou touche L
 
 RATEL ne fournit aucune chaîne ni aucun contenu : il lit vos serveurs et vos playlists.

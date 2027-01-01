@@ -412,6 +412,24 @@
   "@systemLanguage": {
     "description": "Follows the language of the device."
   },
+  "buffer": "Réserve avant lecture",
+  "@buffer": {
+    "description": "Seconds of live TV loaded before a channel starts."
+  },
+  "bufferHelp": "Une réserve plus longue évite les coupures, mais les chaînes mettent plus de temps à s’ouvrir.",
+  "bufferSeconds": "{seconds} s",
+  "@bufferSeconds": {
+    "description": "Short: shown on a button.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "tv": "TV",
+  "@tv": {
+    "description": "Heading of the live TV settings."
+  },
   "updates": "Mises à jour",
   "installedVersion": "Version installée : {version}. Vos comptes, serveurs et favoris sont conservés à chaque mise à jour.",
   "@installedVersion": {

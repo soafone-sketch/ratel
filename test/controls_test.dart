@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ratel/gamepad.dart';
 import 'package:ratel/gamepad_mapping.dart';
+import 'package:ratel/player_service.dart';
 import 'package:ratel/gamepad_page.dart';
 import 'package:ratel/models.dart';
 import 'package:ratel/navidrome.dart';
@@ -220,8 +221,7 @@ void main() {
     expect(commands.length, count);
   });
 
-  testWidgets('Manette : bouton détecté, modifié puis rétabli',
-      (tester) async {
+  testWidgets('Manette : bouton détecté, modifié puis rétabli', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -310,5 +310,20 @@ void main() {
     expect(find.text('Appuyez sur un bouton'), findsNothing);
     expect(mapping.capture, isNull);
     expect(tester.takeException(), isNull);
+  });
+
+  test('Direct : réserve, et reconnexion sans fin réservée au TS', () {
+    final ts = liveOptions('http://h:80/live/u/p/12.ts?token=a', 10);
+    expect(ts['cache-pause-initial'], 'yes');
+    expect(ts['cache-pause-wait'], '10');
+    expect(ts['stream-lavf-o'], contains('reconnect_at_eof=1'));
+    for (final url in [
+      'http://h/live/u/p/12.m3u8',
+      'http://h/u/p/12',
+      'http://h/liste.m3u8?f=.ts',
+    ]) {
+      expect(liveOptions(url, 5)['stream-lavf-o'],
+          isNot(contains('reconnect_at_eof')));
+    }
   });
 }
