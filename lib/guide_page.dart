@@ -415,6 +415,14 @@ class _Hours extends StatelessWidget {
                 child: Text(_hour(start + i * 1800), style: style),
               ),
             ),
+          // Repère de l'heure, prolongé par la teinte des programmes en cours.
+          Positioned(
+            left: label + (now - start) / 60 * minute - 1,
+            top: _GuidePageState._header - 12,
+            bottom: 0,
+            width: 3,
+            child: ColoredBox(color: Theme.of(context).colorScheme.primary),
+          ),
           Positioned(
             left: offset,
             top: 0,
@@ -502,7 +510,6 @@ class _Row extends StatelessWidget {
             final offset = _offset(time);
             final left = offset + label, right = offset + view;
             final colors = Theme.of(context).colorScheme;
-            final line = _x(now);
             return Stack(children: [
               if (programmes.isEmpty)
                 Positioned(
@@ -529,22 +536,15 @@ class _Row extends StatelessWidget {
                       now: now,
                       // Le titre reste visible quand le début est caché.
                       hidden: max(0, left - max(_x(p.start), label)),
+                      elapsed: ((_x(now) - max(_x(p.start), label)) /
+                              (_x(p.stop) - max(_x(p.start), label)))
+                          .clamp(0.0, 1.0),
                       onTap: p.start <= now && p.stop > now
                           ? onOpen
                           : () => onDetails(p),
                       onLongPress: () => onDetails(p),
                     ),
                   ),
-              if (line > left && line < right)
-                Positioned(
-                  left: line,
-                  top: 0,
-                  bottom: 0,
-                  width: 2,
-                  child: IgnorePointer(
-                    child: ColoredBox(color: colors.primary),
-                  ),
-                ),
               Positioned(
                 left: offset,
                 top: 0,
@@ -627,6 +627,7 @@ class _Block extends StatelessWidget {
     required this.programme,
     required this.now,
     required this.hidden,
+    required this.elapsed,
     required this.onTap,
     required this.onLongPress,
   });
@@ -634,6 +635,9 @@ class _Block extends StatelessWidget {
   final Programme programme;
   final int now;
   final double hidden;
+
+  /// Part du bloc située avant maintenant, de 0 à 1.
+  final double elapsed;
   final VoidCallback onTap, onLongPress;
 
   @override
@@ -649,40 +653,56 @@ class _Block extends StatelessWidget {
             : colors.surfaceContainerHighest.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(6),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          // Télécommande : seule la chaîne se sélectionne.
-          canRequestFocus: false,
-          onTap: onTap,
-          onLongPress: onLongPress,
-          onSecondaryTap: onLongPress,
-          child: Padding(
-            padding: EdgeInsets.only(left: 8 + hidden, right: 4),
-            // Trop étroit, le texte est coupé au lieu de déborder.
-            child: ClipRect(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    programme.title,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: current ? FontWeight.w700 : null,
+        child: Ink(
+          // La partie déjà diffusée est plus foncée.
+          decoration: BoxDecoration(
+            gradient: current
+                ? LinearGradient(
+                    colors: [
+                      colors.primary.withValues(alpha: 0.28),
+                      colors.primary.withValues(alpha: 0.28),
+                      Colors.transparent,
+                      Colors.transparent,
+                    ],
+                    stops: [0, elapsed, elapsed, 1],
+                  )
+                : null,
+          ),
+          child: InkWell(
+            // Télécommande : seule la chaîne se sélectionne.
+            canRequestFocus: false,
+            onTap: onTap,
+            onLongPress: onLongPress,
+            onSecondaryTap: onLongPress,
+            child: Padding(
+              padding: EdgeInsets.only(left: 8 + hidden, right: 4),
+              // Trop étroit, le texte est coupé au lieu de déborder.
+              child: ClipRect(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      programme.title,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: current ? FontWeight.w700 : null,
+                      ),
                     ),
-                  ),
-                  Text(
-                    '${_hour(programme.start)} – ${_hour(programme.stop)}',
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.clip,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
+                    Text(
+                      '${_hour(programme.start)} – ${_hour(programme.stop)}',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.clip,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+        ),
         ),
       ),
     );
