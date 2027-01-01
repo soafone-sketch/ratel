@@ -143,6 +143,8 @@ RATEL apparaît dans le menu des applications. Pour l'essayer sans l'installer, 
 
 Le chinois et l'arabe demandent des polices pour ces écritures, comme Noto.
 
+**Vidéos saccadées ?** La carte graphique doit pouvoir décoder la vidéo. Installez `vainfo` (`sudo apt install vainfo`) et lancez-le : des lignes `VAProfileH264` et `VAProfileHEVC` doivent apparaître. Sinon, il manque le pilote : `intel-media-va-driver` ou `i965-va-driver` pour Intel, `mesa-va-drivers` pour AMD, le pilote propriétaire pour NVIDIA.
+
 ## Mises à jour
 
 RATEL cherche une nouvelle version à chaque démarrage et l'annonce en bas de l'écran. **Mettre à jour** la télécharge depuis GitHub, vérifie le fichier et l'installe.

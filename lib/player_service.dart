@@ -165,6 +165,13 @@ class PlayerService extends ChangeNotifier {
     error = null;
     _position = channel.start;
     notifyListeners();
+    if (player.platform case final NativePlayer platform) {
+      // Direct : après une coupure du réseau, trois secondes d'avance évitent
+      // qu'elle se répète aussitôt.
+      final live = channel.kind == MediaKind.live;
+      await platform.setProperty('cache-pause-wait', live ? '3' : '1');
+    }
+    if (!identical(channel, current)) return;
     await player.open(Media(
       channel.url,
       start: channel.start > Duration.zero ? channel.start : null,

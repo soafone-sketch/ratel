@@ -2,10 +2,13 @@
 
 Usage : python3 packaging/prepare.py android|windows|linux
 """
+import json
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 BRANDING = ROOT / "branding"
@@ -20,6 +23,22 @@ def edit(path, *changes):
             raise SystemExit(f"Introuvable dans {path} : {old}")
         text = text.replace(old, new)
     path.write_text(text, encoding="utf8")
+
+
+def patch_package(name, patch):
+    """Corrige une dépendance téléchargée. Sans effet si c'est déjà fait."""
+    config = ROOT / ".dart_tool/package_config.json"
+    packages = json.loads(config.read_text(encoding="utf8"))["packages"]
+    uri = next(p["rootUri"] for p in packages if p["name"] == name)
+    folder = Path(unquote(urlparse(uri).path))
+    if not folder.is_absolute():
+        folder = config.parent / folder
+    command = ["patch", "-p1", "-d", folder, "-i", ROOT / "packaging" / patch]
+    done = subprocess.run(
+        [*command, "--reverse", "--force", "--dry-run"], stdout=subprocess.DEVNULL
+    )
+    if done.returncode != 0:
+        subprocess.run([*command, "--forward"], check=True)
 
 
 def android():
@@ -107,6 +126,9 @@ def windows():
 
 def linux():
     edit("linux/runner/my_application.cc", ('"ratel"', '"RATEL"'))
+    # Affichage vidéo par la carte graphique avec les versions récentes de
+    # Flutter. À retirer quand media_kit_video le fera lui-même.
+    patch_package("media_kit_video", "media_kit_video-linux.patch")
 
 
 if __name__ == "__main__":
