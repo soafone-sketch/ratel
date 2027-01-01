@@ -25,7 +25,7 @@ Playlist parsePlaylist(String text) {
 
 Playlist parseM3u(String text) {
   if (!text.contains('#EXTM3U') || !text.contains('#EXTINF')) {
-    throw const FormatException('Playlist M3U invalide');
+    throw FormatException(tr.errorPlaylist);
   }
   var mainEpg = '';
   final epgUrls = <String>[];

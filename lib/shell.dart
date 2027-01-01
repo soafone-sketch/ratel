@@ -56,7 +56,7 @@ class HomeLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'RATEL : accueil',
+        tooltip: tr.homeTooltip,
         padding: const EdgeInsets.all(6),
         onPressed: onPressed,
         icon: Image.asset(

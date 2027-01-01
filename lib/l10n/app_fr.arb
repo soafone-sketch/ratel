@@ -25,6 +25,10 @@
   },
   "settings": "Réglages",
   "home": "Accueil",
+  "homeTooltip": "RATEL : accueil",
+  "@homeTooltip": {
+    "description": "Tooltip of the logo."
+  },
   "favorite": "Favori",
   "favorites": "Favoris",
   "addToFavorites": "Ajouter aux favoris",
@@ -272,6 +276,14 @@
   "playlists": "Playlists",
   "songCount": "{count, plural, =0{Aucun titre} one{{count} titre} other{{count} titres}}",
   "@songCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumCount": "{count, plural, one{{count} album} other{{count} albums}}",
+  "@albumCount": {
     "placeholders": {
       "count": {
         "type": "int"

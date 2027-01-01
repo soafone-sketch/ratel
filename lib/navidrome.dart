@@ -153,7 +153,9 @@ class NavidromeClient extends ChangeNotifier implements PlaybackReporter {
       id: text(a['id']),
       type: MusicType.artist,
       name: text(a['name']),
-      subtitle: a['albumCount'] == null ? '' : '${a['albumCount']} album(s)',
+      subtitle: a['albumCount'] is num
+          ? tr.albumCount((a['albumCount'] as num).toInt())
+          : '',
       cover: _cover(a['coverArt']),
     );
   }

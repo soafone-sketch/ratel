@@ -141,22 +141,24 @@ class EqualizerPanel extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
                   child: SizedBox(
                     height: height,
-                    child: CustomPaint(
-                      painter: _CurvePainter(
-                        equalizer,
-                        colors.primary
-                            .withValues(alpha: equalizer.enabled ? 0.7 : 0.25),
-                      ),
-                      child: Row(children: [
-                        for (var i = 0; i < Equalizer.frequencies.length; i++)
-                          Expanded(
-                            child: _Band(
-                              equalizer: equalizer,
-                              band: i,
-                              autofocus: i == 0,
+                    child: LeftToRight(
+                      child: CustomPaint(
+                        painter: _CurvePainter(
+                          equalizer,
+                          colors.primary.withValues(
+                              alpha: equalizer.enabled ? 0.7 : 0.25),
+                        ),
+                        child: Row(children: [
+                          for (var i = 0; i < Equalizer.frequencies.length; i++)
+                            Expanded(
+                              child: _Band(
+                                equalizer: equalizer,
+                                band: i,
+                                autofocus: i == 0,
+                              ),
                             ),
-                          ),
-                      ]),
+                        ]),
+                      ),
                     ),
                   ),
                 ),
