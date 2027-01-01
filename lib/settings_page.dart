@@ -136,7 +136,8 @@ class _LanguageTile extends StatelessWidget {
               autofocus: code == current,
               selected: code == current,
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(name),
+              // La police suit l'écriture de chaque langue.
+              title: Text(name, locale: code.isEmpty ? null : Locale(code)),
               trailing: code == current ? const Icon(Icons.check) : null,
               onTap: () => Navigator.of(context).pop(code),
             ),

@@ -4,6 +4,8 @@
 
 <h1 align="center">RATEL</h1>
 
+<p align="center"><b>Français</b> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   Jellyfin, Navidrome et IPTV dans une seule application,<br>
   pour Android, Android TV, Windows et Linux.
@@ -48,6 +50,10 @@ va au bord droit :
 
 ![Menu des chaînes par-dessus la vidéo](docs/captures/menu-chaines.jpg)
 
+### En sept langues
+
+![Accueil en arabe, chinois et allemand](docs/captures/langues.jpg)
+
 ### Sur téléphone
 
 ![Accueil, albums Navidrome et lecture en cours](docs/captures/telephone.jpg)
@@ -60,6 +66,7 @@ va au bord droit :
 
 - Choix du service au lancement, puis passage de l'un à l'autre par une barre
 - Mises à jour automatiques, sans perdre ses réglages
+- Français, anglais, allemand, arabe, chinois simplifié, espagnol et italien
 - Six thèmes, en clair, sombre ou automatique (icône des réglages)
 - Égaliseur dix bandes en surimpression, avec préréglages
 - Télécommande sur Android TV, manette de type Xbox sur Windows et Linux
@@ -134,6 +141,8 @@ Distribution 64 bits récente, avec libmpv 2 : Ubuntu 24.04, Debian 13, Fedora 4
 
 RATEL apparaît dans le menu des applications. Pour l'essayer sans l'installer, lancez `./ratel/ratel`. Pour le retirer : `./ratel/install.sh --uninstall`.
 
+Le chinois et l'arabe demandent des polices pour ces écritures, comme Noto.
+
 ## Mises à jour
 
 RATEL cherche une nouvelle version à chaque démarrage et l'annonce en bas de l'écran. **Mettre à jour** la télécharge depuis GitHub, vérifie le fichier et l'installe.
@@ -181,7 +190,20 @@ Le visualiseur télécharge le titre une seconde fois, en qualité réduite si l
 
 L'ancien code Python reste dans l'[historique Git](https://github.com/soafone-sketch/ratel/tree/8fea2f14a46f8cc0b915bafa7e8d2eb08effd963). Le détail des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
-**Pas encore repris de yuki-iptv :** guide TV, replay, enregistrement, réglages d'image par chaîne, éditeur de playlists.
+**Pas encore repris de yuki-iptv :** replay, enregistrement, réglages d'image par chaîne, éditeur de playlists.
+
+## Traduire
+
+RATEL suit la langue de l'appareil, et l'anglais si elle n'est pas traduite. Elle se change dans **Réglages > Langue**.
+
+Chaque langue est un fichier de [`lib/l10n`](lib/l10n) : `app_fr.arb` pour le français, `app_de.arb` pour l'allemand, etc.
+
+- **Corriger un texte** : modifiez-le dans le fichier de la langue.
+- **Ajouter une langue** : copiez `app_en.arb` sous le code de la langue (`app_pt.arb`, par exemple), changez `@@locale` et `languageName`, puis traduisez. Elle apparaît seule dans les réglages.
+
+Gardez les mots entre accolades, comme `{name}`. Les tests signalent les textes oubliés.
+
+Le vocabulaire suit celui des traductions de [Jellyfin](https://github.com/jellyfin/jellyfin-web), [Navidrome](https://github.com/navidrome/navidrome) et [Finamp](https://github.com/jmshrv/finamp), pour retrouver les mêmes mots que sur vos serveurs. Les textes n'ont pas été relus par des personnes de langue maternelle : les corrections sont bienvenues.
 
 ## Compiler
 

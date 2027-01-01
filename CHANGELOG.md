@@ -1,5 +1,18 @@
 # Versions
 
+## 0.11.0
+
+- Sept langues : français, anglais, allemand, arabe, chinois simplifié, espagnol
+  et italien. RATEL suit la langue de l'appareil, ou celle choisie dans les
+  réglages
+- Arabe : interface de droite à gauche
+
+*English:*
+
+- Seven languages: Arabic, English, French, German, Italian, Simplified Chinese
+  and Spanish. RATEL follows the language of the device, or the one chosen in
+  the settings
+
 ## 0.10.0
 
 - Manette (Windows et Linux) : action de chaque bouton modifiable dans les

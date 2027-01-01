@@ -152,6 +152,7 @@ void main() {
         state
           ..language.value = code
           ..playlist = Playlist(const []);
+        final errors = <String>[];
         final pages = {
           'accueil': Scaffold(
             body: WelcomePage(
@@ -191,9 +192,11 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.text(tr.addSource), findsOneWidget);
           }
-          expect(tester.takeException(), isNull, reason: '$key en $code');
+          final error = tester.takeException();
+          if (error != null) errors.add('$key : $error');
           await tester.pumpWidget(const SizedBox());
         }
+        expect(errors, isEmpty);
         state.guide.close();
       });
     }

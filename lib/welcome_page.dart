@@ -55,7 +55,9 @@ class WelcomePage extends StatelessWidget {
                     filterQuality: FilterQuality.medium,
                   ),
                   const SizedBox(width: 16),
-                  Text(
+                  Flexible(
+                      child: FittedBox(
+                          child: Text(
                     'RATEL',
                     style: theme.textTheme.displaySmall?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -64,7 +66,7 @@ class WelcomePage extends StatelessWidget {
                           ? theme.colorScheme.primary
                           : theme.colorScheme.onSurface,
                     ),
-                  ),
+                  ))),
                 ]),
                 const SizedBox(height: 28),
                 Wrap(
