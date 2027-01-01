@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 
 import 'jellyfin_filter.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'server.dart';
 import 'xtream.dart';
@@ -33,6 +34,7 @@ class JellyfinItem {
     final sort = text(json['SortName']);
     return sort.isEmpty ? text(json['Name']) : sort;
   }
+
   bool get isPlayable =>
       !isFolder && const ['Video', 'Audio'].contains(json['MediaType']);
 
@@ -92,8 +94,7 @@ class JellyfinClient implements PlaybackReporter {
     String password,
   ) async {
     final base = await resolveServer(url, RegExp(r'/web(/.*)?$'), (base) async {
-      final response =
-          await client.get(Uri.parse('$base/System/Info/Public'));
+      final response = await client.get(Uri.parse('$base/System/Info/Public'));
       return response.statusCode == 200 &&
           (decodeJson(response) as Map).containsKey('Version');
     });
@@ -108,10 +109,10 @@ class JellyfinClient implements PlaybackReporter {
         )
         .timeout(const Duration(seconds: 30));
     if (response.statusCode == 401) {
-      throw const SourceException('Utilisateur ou mot de passe refusé');
+      throw SourceException(tr.errorCredentials);
     }
     if (response.statusCode != 200) {
-      throw SourceException('Le serveur a répondu ${response.statusCode}');
+      throw SourceException(tr.errorStatus(response.statusCode));
     }
     final data = decodeJson(response) as Map<String, dynamic>;
     final user = data['User'] as Map<String, dynamic>;
@@ -145,11 +146,10 @@ class JellyfinClient implements PlaybackReporter {
       await _client.send(request).timeout(const Duration(seconds: 30)),
     );
     if (response.statusCode == 401) {
-      throw const SourceException(
-          'Session expirée : déconnectez-vous puis reconnectez-vous.');
+      throw SourceException(tr.errorSessionExpired);
     }
     if (response.statusCode >= 400) {
-      throw SourceException('Le serveur a répondu ${response.statusCode}');
+      throw SourceException(tr.errorStatus(response.statusCode));
     }
     return response;
   }
@@ -264,7 +264,9 @@ class JellyfinClient implements PlaybackReporter {
     final genres = data['Genres'];
     final years = data['Years'];
     return (
-      genres is List ? (genres.whereType<String>().toList()..sort()) : <String>[],
+      genres is List
+          ? (genres.whereType<String>().toList()..sort())
+          : <String>[],
       years is List ? years.whereType<int>().toList() : <int>[],
     );
   }

@@ -10,6 +10,7 @@ import 'channel_panel.dart';
 import 'equalizer_panel.dart';
 import 'gamepad.dart';
 import 'guide_page.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'player_service.dart';
 import 'themes.dart';
@@ -28,7 +29,7 @@ class PlayerView extends StatelessWidget {
       builder: (context, _) {
         final channel = player.current;
         if (channel == null || channel.isMusic) {
-          return const Center(child: Text('Choisissez une chaîne.'));
+          return Center(child: Text(tr.chooseChannel));
         }
         return Column(children: [
           Expanded(
@@ -40,7 +41,7 @@ class PlayerView extends StatelessWidget {
                 controls: (state) => ChannelOverlay(
                   player: player,
                   always: onExpand == null,
-                  child: AdaptiveVideoControls(state),
+                  child: LeftToRight(child: AdaptiveVideoControls(state)),
                 ),
               ),
               if (player.error != null)
@@ -61,12 +62,12 @@ class PlayerView extends StatelessWidget {
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 EqualizerButton(equalizer: player.equalizer),
                 IconButton(
-                  tooltip: 'Agrandir',
+                  tooltip: tr.enlarge,
                   onPressed: onExpand,
                   icon: const Icon(Icons.open_in_full),
                 ),
                 IconButton(
-                  tooltip: 'Arrêter',
+                  tooltip: tr.stop,
                   onPressed: player.stop,
                   icon: const Icon(Icons.stop),
                 ),
@@ -175,17 +176,17 @@ class _PlayerPageState extends State<PlayerPage> {
   void _showTracks() {
     final player = widget.player.player;
     String name(String id, String? title, String? language) {
-      if (id == 'auto') return 'Automatique';
-      if (id == 'no') return 'Aucun';
+      if (id == 'auto') return tr.automatic;
+      if (id == 'no') return tr.trackNone;
       final parts = [title, language].whereType<String>().toList();
-      return parts.isEmpty ? 'Piste $id' : parts.join(' · ');
+      return parts.isEmpty ? tr.trackNumber(id) : parts.join(' · ');
     }
 
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
-          const ListTile(title: Text('Audio')),
+          ListTile(title: Text(tr.audio)),
           for (final AudioTrack t in player.state.tracks.audio)
             ListTile(
               selected: t == player.state.track.audio,
@@ -196,7 +197,7 @@ class _PlayerPageState extends State<PlayerPage> {
               },
             ),
           const Divider(),
-          const ListTile(title: Text('Sous-titres')),
+          ListTile(title: Text(tr.subtitles)),
           for (final SubtitleTrack t in player.state.tracks.subtitle)
             ListTile(
               selected: t == player.state.track.subtitle,
@@ -220,80 +221,85 @@ class _PlayerPageState extends State<PlayerPage> {
         if (!didPop) player.closeChannelPanel();
       },
       child: DarkZone(
-      child: Focus(
-      onKeyEvent: _onKey,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(
-          toolbarHeight: 48,
-          title: ListenableBuilder(
-            listenable: Listenable.merge([player, player.guide]),
-            builder: (context, _) {
-              final channel = player.current;
-              final programme =
-                  channel == null ? null : player.guide?.current(channel);
-              final title = Text(
-                channel?.title ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              );
-              if (programme == null) return title;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DefaultTextStyle.merge(
-                    style: const TextStyle(fontSize: 16, height: 1.2),
-                    child: title,
-                  ),
-                  Text(
-                    programme.title,
+        child: Focus(
+          onKeyEvent: _onKey,
+          child: Scaffold(
+            backgroundColor: Colors.black,
+            appBar: AppBar(
+              toolbarHeight: 48,
+              title: ListenableBuilder(
+                listenable: Listenable.merge([player, player.guide]),
+                builder: (context, _) {
+                  final channel = player.current;
+                  final programme =
+                      channel == null ? null : player.guide?.current(channel);
+                  final title = Text(
+                    channel?.title ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  );
+                  if (programme == null) return title;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DefaultTextStyle.merge(
+                        style: const TextStyle(fontSize: 16, height: 1.2),
+                        child: title,
+                      ),
+                      Text(
+                        programme.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  );
+                },
+              ),
+              actions: [
+                ListenableBuilder(
+                  listenable: player,
+                  builder: (_, __) => IconButton(
+                    tooltip: tr.otherChannels,
+                    isSelected: _panelOpen,
+                    onPressed:
+                        player.hasCategory ? player.toggleChannelPanel : null,
+                    icon: const Icon(Icons.view_list),
                   ),
-                ],
-              );
-            },
-          ),
-          actions: [
-            ListenableBuilder(
-              listenable: player,
-              builder: (_, __) => IconButton(
-                tooltip: 'Autres chaînes de la catégorie (L)',
-                isSelected: _panelOpen,
-                onPressed:
-                    player.hasCategory ? player.toggleChannelPanel : null,
-                icon: const Icon(Icons.view_list),
+                ),
+                EqualizerButton(equalizer: player.equalizer),
+                IconButton(
+                  tooltip: tr.audioAndSubtitles,
+                  onPressed: _showTracks,
+                  icon: const Icon(Icons.subtitles_outlined),
+                ),
+                LeftToRight(
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: tr.previous,
+                      onPressed: () => player.step(-1),
+                      icon: const Icon(Icons.skip_previous),
+                    ),
+                    IconButton(
+                      tooltip: tr.next,
+                      onPressed: () => player.step(1),
+                      icon: const Icon(Icons.skip_next),
+                    ),
+                  ]),
+                ),
+              ],
+            ),
+            body: SafeArea(
+              // Prend le focus pour que la télécommande agisse sur la lecture.
+              child: PadHandler(
+                onCommand: _onPad,
+                child:
+                    Focus(autofocus: true, child: PlayerView(player: player)),
               ),
             ),
-            EqualizerButton(equalizer: player.equalizer),
-            IconButton(
-              tooltip: 'Audio et sous-titres',
-              onPressed: _showTracks,
-              icon: const Icon(Icons.subtitles_outlined),
-            ),
-            IconButton(
-              tooltip: 'Précédent',
-              onPressed: () => player.step(-1),
-              icon: const Icon(Icons.skip_previous),
-            ),
-            IconButton(
-              tooltip: 'Suivant',
-              onPressed: () => player.step(1),
-              icon: const Icon(Icons.skip_next),
-            ),
-          ],
-        ),
-        body: SafeArea(
-          // Prend le focus pour que la télécommande agisse sur la lecture.
-          child: PadHandler(
-            onCommand: _onPad,
-            child: Focus(autofocus: true, child: PlayerView(player: player)),
           ),
         ),
-      ),
-      ),
       ),
     );
   }

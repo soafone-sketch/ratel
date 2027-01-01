@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'gamepad_mapping.dart';
+import 'l10n.dart';
 import 'themes.dart';
 
 /// Réglages : action de chaque bouton de la manette.
@@ -33,7 +34,7 @@ class GamepadPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ThemedScaffold(
-        appBar: AppBar(title: const Text('Manette')),
+        appBar: AppBar(title: Text(tr.gamepad)),
         body: SafeArea(
           child: ListenableBuilder(
             listenable: mapping,
@@ -49,10 +50,8 @@ class GamepadPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Choisissez un bouton pour changer son action. Les '
-                        'noms sont ceux d’une manette Xbox, suivis de ceux '
-                        'd’une PlayStation.',
+                      Text(
+                        tr.mappingHelp,
                       ),
                       const SizedBox(height: 12),
                       Wrap(spacing: 12, runSpacing: 8, children: [
@@ -60,21 +59,20 @@ class GamepadPage extends StatelessWidget {
                           autofocus: true,
                           onPressed: () => _detect(context),
                           icon: const Icon(Icons.sports_esports_outlined),
-                          label: const Text('Détecter un bouton'),
+                          label: Text(tr.detectButton),
                         ),
                         OutlinedButton(
                           onPressed:
                               mapping.changed == 0 ? null : mapping.reset,
-                          child: const Text('Rétablir l’origine'),
+                          child: Text(tr.restoreDefaults),
                         ),
                       ]),
                       if (missing.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
-                            'Plus aucun bouton pour : '
-                            '${missing.map((c) => c.label).join(', ')}. '
-                            'Il faudra la souris ou le clavier.',
+                            tr.missingCommands(
+                                missing.map((c) => c.label).join(', ')),
                             style: TextStyle(color: theme.colorScheme.error),
                           ),
                         ),
@@ -160,7 +158,7 @@ class _InputTile extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                command?.label ?? 'Aucune action',
+                command?.label ?? tr.noAction,
                 style: TextStyle(
                   color: changed
                       ? colors.primary
@@ -193,10 +191,9 @@ class _CommandDialog extends StatelessWidget {
               autofocus: command == current,
               selected: command == current,
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(command?.label ?? 'Aucune action'),
-              subtitle: command == input.standard
-                  ? const Text('Action d’origine')
-                  : null,
+              title: Text(command?.label ?? tr.noAction),
+              subtitle:
+                  command == input.standard ? Text(tr.defaultAction) : null,
               trailing: command == current ? const Icon(Icons.check) : null,
               onTap: () => Navigator.of(context).pop((command: command)),
             ),
@@ -247,16 +244,15 @@ class _DetectDialogState extends State<_DetectDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
         icon: const Icon(Icons.sports_esports_outlined, size: 40),
-        title: const Text('Appuyez sur un bouton'),
+        title: Text(tr.pressButton),
         content: Text(
-          'Appuyez sur le bouton de la manette à modifier.\n'
-          'Fermeture dans $_left s.',
+          tr.pressButtonDetails(_left),
           textAlign: TextAlign.center,
         ),
         actions: [
           TextButton(
             onPressed: () => _close(null),
-            child: const Text('Annuler'),
+            child: Text(tr.cancel),
           ),
         ],
       );

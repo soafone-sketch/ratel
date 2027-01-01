@@ -5,6 +5,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'themes.dart';
 
@@ -30,15 +31,15 @@ class SourcesPage extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Supprimer « ${source.name} » ?'),
+        title: Text(tr.deleteSourceQuestion(source.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(tr.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(tr.delete),
           ),
         ],
       ),
@@ -49,11 +50,11 @@ class SourcesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ThemedScaffold(
-      appBar: AppBar(title: const Text('Sources')),
+      appBar: AppBar(title: Text(tr.sources)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(context),
         icon: const Icon(Icons.add),
-        label: const Text('Ajouter'),
+        label: Text(tr.add),
       ),
       body: ListenableBuilder(
         listenable: state,
@@ -72,7 +73,7 @@ class SourcesPage extends StatelessWidget {
                 Navigator.of(context).pop();
               },
               trailing: IconButton(
-                tooltip: 'Supprimer',
+                tooltip: tr.delete,
                 onPressed: () => _remove(context, source),
                 icon: const Icon(Icons.delete_outline),
               ),
@@ -121,13 +122,12 @@ class _AddSourceDialogState extends State<_AddSourceDialog> {
     final missing = switch (_type) {
       SourceType.url => url.isEmpty,
       SourceType.file => _file == null,
-      SourceType.xtream => url.isEmpty ||
-          _username.text.trim().isEmpty ||
-          _password.text.isEmpty,
+      SourceType.xtream =>
+        url.isEmpty || _username.text.trim().isEmpty || _password.text.isEmpty,
       _ => true,
     };
     if (missing) {
-      setState(() => _error = 'Remplissez tous les champs.');
+      setState(() => _error = tr.fillAllFields);
       return;
     }
     setState(() {
@@ -165,16 +165,16 @@ class _AddSourceDialogState extends State<_AddSourceDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Ajouter une source'),
+      title: Text(tr.addSource),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Wrap(spacing: 8, children: [
-              for (final (type, label) in const [
+              for (final (type, label) in [
                 (SourceType.xtream, 'Xtream'),
-                (SourceType.url, 'Adresse M3U'),
-                (SourceType.file, 'Fichier M3U'),
+                (SourceType.url, tr.sourceUrl),
+                (SourceType.file, tr.sourceFile),
               ])
                 ChoiceChip(
                   label: Text(label),
@@ -184,7 +184,7 @@ class _AddSourceDialogState extends State<_AddSourceDialog> {
             ]),
             TextField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Nom (facultatif)'),
+              decoration: InputDecoration(labelText: tr.optionalName),
             ),
             if (_type == SourceType.file)
               Padding(
@@ -192,7 +192,7 @@ class _AddSourceDialogState extends State<_AddSourceDialog> {
                 child: OutlinedButton.icon(
                   onPressed: _pick,
                   icon: const Icon(Icons.folder_open),
-                  label: Text(_file?.name ?? 'Choisir un fichier M3U ou XSPF'),
+                  label: Text(_file?.name ?? tr.chooseFile),
                 ),
               )
             else
@@ -202,20 +202,20 @@ class _AddSourceDialogState extends State<_AddSourceDialog> {
                 autocorrect: false,
                 decoration: InputDecoration(
                   labelText: _type == SourceType.url
-                      ? 'Adresse de la playlist'
-                      : 'Serveur (http://exemple.com:8080)',
+                      ? tr.playlistAddress
+                      : tr.xtreamServer,
                 ),
               ),
             if (_type == SourceType.xtream) ...[
               TextField(
                 controller: _username,
                 autocorrect: false,
-                decoration: const InputDecoration(labelText: 'Utilisateur'),
+                decoration: InputDecoration(labelText: tr.username),
               ),
               TextField(
                 controller: _password,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Mot de passe'),
+                decoration: InputDecoration(labelText: tr.password),
               ),
             ],
             if (_error != null)
@@ -232,11 +232,11 @@ class _AddSourceDialogState extends State<_AddSourceDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Annuler'),
+          child: Text(tr.cancel),
         ),
         FilledButton(
           onPressed: _busy ? null : _submit,
-          child: Text(_busy ? 'Ajout…' : 'Ajouter'),
+          child: Text(_busy ? tr.adding : tr.add),
         ),
       ],
     );

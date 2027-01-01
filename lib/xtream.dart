@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'l10n.dart';
 import 'models.dart';
 import 'xmltv.dart';
 
@@ -30,7 +31,7 @@ class XtreamClient {
     if (!base.contains('://')) base = 'http://$base';
     final uri = Uri.tryParse(base);
     if (uri == null || uri.host.isEmpty) {
-      throw const SourceException('Adresse du serveur invalide');
+      throw SourceException(tr.errorServerAddress);
     }
     final path = uri.path
         .replaceFirst(RegExp(r'/(player_api|get)\.php$'), '')
@@ -48,15 +49,15 @@ class XtreamClient {
       'User-Agent': defaultUserAgent,
     }).timeout(const Duration(seconds: 90));
     if (response.statusCode == 401 || response.statusCode == 403) {
-      throw const SourceException('Identifiants Xtream refusés');
+      throw SourceException(tr.errorXtreamCredentials);
     }
     if (response.statusCode != 200) {
-      throw SourceException('Le serveur a répondu ${response.statusCode}');
+      throw SourceException(tr.errorStatus(response.statusCode));
     }
     try {
       return jsonDecode(utf8.decode(response.bodyBytes, allowMalformed: true));
     } on FormatException {
-      throw const SourceException('Réponse Xtream illisible');
+      throw SourceException(tr.errorUnreadableReply);
     }
   }
 
@@ -68,7 +69,7 @@ class XtreamClient {
     final account = await _get();
     final info = account is Map ? account['user_info'] : null;
     if (info is! Map || '${info['auth']}' != '1') {
-      throw const SourceException('Identifiants Xtream refusés');
+      throw SourceException(tr.errorXtreamCredentials);
     }
 
     Future<Map<String, String>> categories(String action) async => {
@@ -123,7 +124,7 @@ class XtreamClient {
       // Pas de séries.
     }
     if (channels.isEmpty) {
-      throw const SourceException('Ce compte ne contient aucune chaîne');
+      throw SourceException(tr.errorXtreamEmpty);
     }
     return Playlist(channels, epgUrls: [
       Uri.parse('$_base/xmltv.php').replace(queryParameters: {

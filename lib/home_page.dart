@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'gamepad.dart';
 import 'guide_page.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'player_page.dart';
 import 'player_service.dart';
@@ -85,7 +86,7 @@ class _HomePageState extends State<HomePage> {
         visible,
         catalog: section,
         byGroup: _kind != null,
-        label: 'Favoris',
+        label: tr.favorites,
       );
     }
     // Sur grand écran, un second appui agrandit la vidéo.
@@ -102,23 +103,23 @@ class _HomePageState extends State<HomePage> {
           return ThemedScaffold(
             appBar: AppBar(
               leading: HomeLogo.of(context),
-              title: Text(state.active?.name ?? 'Xtream et playlists'),
+              title: Text(state.active?.name ?? tr.iptvTitle),
               actions: [
                 if (state.playlist != null)
                   TextButton.icon(
                     onPressed: _openGuide,
                     icon: const Icon(Icons.calendar_view_week),
-                    label: const Text('Programme'),
+                    label: Text(tr.guide),
                   ),
                 IconButton(
-                  tooltip: 'Actualiser',
+                  tooltip: tr.refresh,
                   onPressed: state.active == null || state.loading
                       ? null
                       : state.refresh,
                   icon: const Icon(Icons.refresh),
                 ),
                 IconButton(
-                  tooltip: 'Sources',
+                  tooltip: tr.sources,
                   onPressed: _openSources,
                   icon: const Icon(Icons.playlist_add),
                 ),
@@ -149,13 +150,13 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Connectez un compte Xtream ou une playlist M3U.'),
+            Text(tr.connectSource),
             const SizedBox(height: 16),
             FilledButton.icon(
               autofocus: true,
               onPressed: () => showAddSource(context, state),
               icon: const Icon(Icons.add),
-              label: const Text('Ajouter une source'),
+              label: Text(tr.addSource),
             ),
           ],
         ),
@@ -187,14 +188,14 @@ class _HomePageState extends State<HomePage> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         child: Row(children: [
-          for (final (kind, label) in const [
-            (MediaKind.live, 'Direct'),
-            (MediaKind.movie, 'Films'),
-            (MediaKind.series, 'Séries'),
-            (null, 'Favoris'),
+          for (final (kind, label) in [
+            (MediaKind.live, tr.live),
+            (MediaKind.movie, tr.movies),
+            (MediaKind.series, tr.shows),
+            (null, tr.favorites),
           ])
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
                 label: Text(label),
                 selected: _kind == kind,
@@ -209,9 +210,9 @@ class _HomePageState extends State<HomePage> {
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         child: TextField(
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             prefixIcon: Icon(Icons.search),
-            hintText: 'Rechercher',
+            hintText: tr.search,
             isDense: true,
           ),
           onChanged: (value) => setState(() => _query = value.trim()),
@@ -224,8 +225,8 @@ class _HomePageState extends State<HomePage> {
             isExpanded: true,
             value: group,
             items: [
-              const DropdownMenuItem<String?>(
-                child: Text('Tous les groupes'),
+              DropdownMenuItem<String?>(
+                child: Text(tr.allGroups),
               ),
               for (final g in groups)
                 DropdownMenuItem<String?>(
@@ -240,7 +241,7 @@ class _HomePageState extends State<HomePage> {
         child: visible.isEmpty
             ? Center(
                 child: Text(
-                  state.loading ? 'Chargement…' : 'Aucun résultat',
+                  state.loading ? tr.loading : tr.noResults,
                 ),
               )
             : ListView.builder(
@@ -255,32 +256,32 @@ class _HomePageState extends State<HomePage> {
                       return true;
                     },
                     child: ListTile(
-                    selected: player.current?.key == channel.key,
-                    leading: ChannelLogo(channel: channel),
-                    title: Text(
-                      channel.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: currentProgramme(state.guide, channel) ??
-                        (channel.group.isEmpty
-                            ? null
-                            : Text(
-                                channel.group,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              )),
-                    trailing: IconButton(
-                      tooltip: 'Favori',
-                      onPressed: () => state.toggleFavorite(channel),
-                      icon: Icon(
-                        state.isFavorite(channel)
-                            ? Icons.star
-                            : Icons.star_border,
+                      selected: player.current?.key == channel.key,
+                      leading: ChannelLogo(channel: channel),
+                      title: Text(
+                        channel.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    onTap: () => _activate(channel, visible, section, wide),
-                    onLongPress: () => state.toggleFavorite(channel),
+                      subtitle: currentProgramme(state.guide, channel) ??
+                          (channel.group.isEmpty
+                              ? null
+                              : Text(
+                                  channel.group,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                )),
+                      trailing: IconButton(
+                        tooltip: tr.favorite,
+                        onPressed: () => state.toggleFavorite(channel),
+                        icon: Icon(
+                          state.isFavorite(channel)
+                              ? Icons.star
+                              : Icons.star_border,
+                        ),
+                      ),
+                      onTap: () => _activate(channel, visible, section, wide),
+                      onLongPress: () => state.toggleFavorite(channel),
                     ),
                   );
                 },

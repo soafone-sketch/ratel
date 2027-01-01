@@ -4,6 +4,7 @@
 // Portage de m3u.py, xspf.py et series.py.
 import 'package:xml/xml.dart';
 
+import 'l10n.dart';
 import 'models.dart';
 
 final _title = RegExp(r'[,](?!.*[,])(.*?)$');
@@ -24,7 +25,7 @@ Playlist parsePlaylist(String text) {
 
 Playlist parseM3u(String text) {
   if (!text.contains('#EXTM3U') || !text.contains('#EXTINF')) {
-    throw const FormatException('Playlist M3U invalide');
+    throw FormatException(tr.errorPlaylist);
   }
   var mainEpg = '';
   final epgUrls = <String>[];
@@ -54,7 +55,7 @@ Playlist parseM3u(String text) {
     channels.add(channel);
   }
   if (channels.isEmpty) {
-    throw const FormatException('Aucune chaîne trouvée');
+    throw FormatException(tr.errorNoChannel);
   }
   return Playlist(channels, epgUrls: mainEpg.isEmpty ? epgUrls : [mainEpg]);
 }
@@ -137,7 +138,7 @@ Playlist parseXspf(String text) {
   try {
     document = XmlDocument.parse(text.trim());
   } on XmlException {
-    throw const FormatException('Playlist M3U ou XSPF invalide');
+    throw FormatException(tr.errorPlaylist);
   }
   String read(XmlElement track, String name) => track.childElements
       .where((e) => e.name.local == name)
@@ -158,7 +159,7 @@ Playlist parseXspf(String text) {
     ));
   }
   if (channels.isEmpty) {
-    throw const FormatException('Aucune chaîne trouvée');
+    throw FormatException(tr.errorNoChannel);
   }
   return Playlist(channels);
 }

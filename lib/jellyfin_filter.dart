@@ -1,42 +1,61 @@
 // Copyright (c) 2026 contributeurs RATEL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import 'l10n.dart';
+
 enum JellyfinSort {
-  name('Titre', 'SortName', 'Ascending'),
-  added('Ajoutés récemment', 'DateCreated,SortName', 'Descending,Ascending'),
+  name('SortName', 'Ascending'),
+  added('DateCreated,SortName', 'Descending,Ascending'),
   released(
-    'Sortis récemment',
     'ProductionYear,PremiereDate,SortName',
     'Descending,Descending,Ascending',
   ),
-  rating('Mieux notés', 'CommunityRating,SortName', 'Descending,Ascending');
+  rating('CommunityRating,SortName', 'Descending,Ascending');
 
-  const JellyfinSort(this.label, this.fields, this.order);
-  final String label;
+  const JellyfinSort(this.fields, this.order);
   final String fields;
   final String order;
+
+  String get label => switch (this) {
+        name => tr.sortTitle,
+        added => tr.sortAdded,
+        released => tr.sortReleased,
+        rating => tr.sortRating,
+      };
 }
 
 enum JellyfinStatus {
-  unplayed('Non vus', 'IsUnplayed'),
-  resumable('En cours', 'IsResumable'),
-  played('Déjà vus', 'IsPlayed');
+  unplayed('IsUnplayed'),
+  resumable('IsResumable'),
+  played('IsPlayed');
 
-  const JellyfinStatus(this.label, this.filter);
-  final String label;
+  const JellyfinStatus(this.filter);
   final String filter;
+
+  String get label => switch (this) {
+        unplayed => tr.unwatched,
+        resumable => tr.inProgress,
+        played => tr.watched,
+      };
 }
 
 enum JellyfinType {
-  movie('Films', 'Movie'),
-  series('Séries', 'Series'),
-  episode('Épisodes', 'Episode'),
-  album('Albums', 'MusicAlbum'),
-  song('Titres', 'Audio');
+  movie('Movie'),
+  series('Series'),
+  episode('Episode'),
+  album('MusicAlbum'),
+  song('Audio');
 
-  const JellyfinType(this.label, this.value);
-  final String label;
+  const JellyfinType(this.value);
   final String value;
+
+  String get label => switch (this) {
+        movie => tr.movies,
+        series => tr.shows,
+        episode => tr.episodes,
+        album => tr.albums,
+        song => tr.songs,
+      };
 }
 
 /// Filtres d'une bibliothèque ou d'une recherche.

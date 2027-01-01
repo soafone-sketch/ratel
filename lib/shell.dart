@@ -11,6 +11,7 @@ import 'equalizer_panel.dart';
 import 'gamepad.dart';
 import 'home_page.dart';
 import 'jellyfin_page.dart';
+import 'l10n.dart';
 import 'login_page.dart';
 import 'models.dart';
 import 'music_player.dart';
@@ -55,7 +56,7 @@ class HomeLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'RATEL : accueil',
+        tooltip: tr.homeTooltip,
         padding: const EdgeInsets.all(6),
         onPressed: onPressed,
         icon: Image.asset(
@@ -191,15 +192,15 @@ class _ShellState extends State<Shell> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Se déconnecter de ce serveur ?'),
+        title: Text(tr.signOutQuestion),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(tr.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Se déconnecter'),
+            child: Text(tr.signOut),
           ),
         ],
       ),
@@ -251,13 +252,13 @@ class _ShellState extends State<Shell> {
               builder: (_, __) => WelcomePage(
                 accounts: {
                   if (state.jellyfin != null)
-                    Service.jellyfin: 'Connecté : ${state.jellyfin!.account.name}',
+                    Service.jellyfin:
+                        tr.connectedAs(state.jellyfin!.account.name),
                   if (state.navidrome != null)
                     Service.navidrome:
-                        'Connecté : ${state.navidrome!.account.name}',
+                        tr.connectedAs(state.navidrome!.account.name),
                   if (state.sources.isNotEmpty)
-                    Service.xtream:
-                        (state.active ?? state.sources.first).name,
+                    Service.xtream: (state.active ?? state.sources.first).name,
                 },
                 onSelect: _select,
                 onSettings: _openSettings,
@@ -294,69 +295,70 @@ class _ShellState extends State<Shell> {
       goHome: () => _select(null),
       wide: wide,
       child: GamepadNavigator(
-      mapping: state.gamepad,
-      onCommand: _onPad,
-      child: PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
-      },
-      child: ThemedScaffold(
-        body: SafeArea(
-          child: Row(children: [
-            if (wide && _service != null)
-              NavigationRail(
-                selectedIndex: index,
-                labelType: NavigationRailLabelType.all,
-                leading: HomeLogo._(() => _select(null), 48),
-                trailing: Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: IconButton(
-                    tooltip: 'Réglages',
-                    onPressed: _openSettings,
-                    icon: const Icon(Icons.settings_outlined),
-                  ),
-                ),
-                onDestinationSelected: onDestination,
-                destinations: [
-                  const NavigationRailDestination(
-                    icon: Icon(Icons.home_outlined),
-                    label: Text('Accueil'),
-                  ),
-                  for (final s in Service.values)
-                    NavigationRailDestination(
-                      icon: Icon(s.icon),
-                      label: Text(s.label),
+        mapping: state.gamepad,
+        onCommand: _onPad,
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _back();
+          },
+          child: ThemedScaffold(
+            body: SafeArea(
+              child: Row(children: [
+                if (wide && _service != null)
+                  NavigationRail(
+                    selectedIndex: index,
+                    labelType: NavigationRailLabelType.all,
+                    leading: HomeLogo._(() => _select(null), 48),
+                    trailing: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: IconButton(
+                        tooltip: tr.settings,
+                        onPressed: _openSettings,
+                        icon: const Icon(Icons.settings_outlined),
+                      ),
                     ),
-                ],
-              ),
-            // La clé garde l'état des services si la fenêtre change de taille.
-            Expanded(
-              key: const ValueKey('content'),
-              child: Column(children: [
-                Expanded(child: _content()),
-                UpdateBar(updater: widget.updater),
-                MiniPlayer(player: player),
+                    onDestinationSelected: onDestination,
+                    destinations: [
+                      NavigationRailDestination(
+                        icon: Icon(Icons.home_outlined),
+                        label: Text(tr.home),
+                      ),
+                      for (final s in Service.values)
+                        NavigationRailDestination(
+                          icon: Icon(s.icon),
+                          label: Text(s.label),
+                        ),
+                    ],
+                  ),
+                // La clé garde l'état des services si la fenêtre change de taille.
+                Expanded(
+                  key: const ValueKey('content'),
+                  child: Column(children: [
+                    Expanded(child: _content()),
+                    UpdateBar(updater: widget.updater),
+                    MiniPlayer(player: player),
+                  ]),
+                ),
               ]),
             ),
-          ]),
-        ),
-        bottomNavigationBar: wide || _service == null
-            ? null
-            : NavigationBar(
-                selectedIndex: index,
-                onDestinationSelected: onDestination,
-                destinations: [
-                  const NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    label: 'Accueil',
+            bottomNavigationBar: wide || _service == null
+                ? null
+                : NavigationBar(
+                    selectedIndex: index,
+                    onDestinationSelected: onDestination,
+                    destinations: [
+                      NavigationDestination(
+                        icon: Icon(Icons.home_outlined),
+                        label: tr.home,
+                      ),
+                      for (final s in Service.values)
+                        NavigationDestination(
+                            icon: Icon(s.icon), label: s.label),
+                    ],
                   ),
-                  for (final s in Service.values)
-                    NavigationDestination(icon: Icon(s.icon), label: s.label),
-                ],
-              ),
+          ),
         ),
-      ),
       ),
     );
   }

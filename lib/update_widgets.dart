@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'updater.dart';
 
 Future<void> _showNotes(BuildContext context, Release release) =>
@@ -16,16 +17,15 @@ Future<void> _showNotes(BuildContext context, Release release) =>
         content: SizedBox(
           width: 440,
           child: SingleChildScrollView(
-            child: Text(release.notes.isEmpty
-                ? 'Pas de description pour cette version.'
-                : release.notes),
+            child:
+                Text(release.notes.isEmpty ? tr.noReleaseNotes : release.notes),
           ),
         ),
         actions: [
           TextButton(
             autofocus: true,
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Fermer'),
+            child: Text(tr.close),
           ),
         ],
       ),
@@ -50,14 +50,11 @@ class UpdateBar extends StatelessWidget {
           final busy = updater.step == UpdateStep.downloading ||
               updater.step == UpdateStep.installing;
           final text = switch (updater.step) {
-            UpdateStep.downloading =>
-              'Téléchargement de RATEL ${release.version} : '
-                  '${(updater.progress * 100).floor()} %',
-            UpdateStep.installing => Platform.isAndroid
-                ? 'Confirmez l’installation. RATEL se fermera : rouvrez-le '
-                    'ensuite.'
-                : 'Installation : RATEL va redémarrer.',
-            _ => updater.message ?? 'RATEL ${release.version} est disponible',
+            UpdateStep.downloading => tr.downloadingUpdate(
+                (updater.progress * 100).floor(), release.version),
+            UpdateStep.installing =>
+              Platform.isAndroid ? tr.installingAndroid : tr.installingDesktop,
+            _ => updater.message ?? tr.updateAvailable(release.version),
           };
           return Material(
             color: Color.alphaBlend(
@@ -72,7 +69,7 @@ class UpdateBar extends StatelessWidget {
                       : null,
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
                 child: SizedBox(
                   width: double.infinity,
                   child: Wrap(
@@ -92,23 +89,26 @@ class UpdateBar extends StatelessWidget {
                         ]),
                       ),
                       if (!busy)
-                        Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
-                          TextButton(
-                            onPressed: () => _showNotes(context, release),
-                            child: const Text('Nouveautés'),
-                          ),
-                          FilledButton(
-                            onPressed: updater.update,
-                            child: Text(updater.message == null
-                                ? 'Mettre à jour'
-                                : 'Réessayer'),
-                          ),
-                          IconButton(
-                            tooltip: 'Plus tard',
-                            onPressed: updater.dismiss,
-                            icon: const Icon(Icons.close),
-                          ),
-                        ]),
+                        Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 4,
+                            children: [
+                              TextButton(
+                                onPressed: () => _showNotes(context, release),
+                                child: Text(tr.whatsNew),
+                              ),
+                              FilledButton(
+                                onPressed: updater.update,
+                                child: Text(updater.message == null
+                                    ? tr.updateNow
+                                    : tr.retry),
+                              ),
+                              IconButton(
+                                tooltip: tr.updateLater,
+                                onPressed: updater.dismiss,
+                                icon: const Icon(Icons.close),
+                              ),
+                            ]),
                     ],
                   ),
                 ),
@@ -136,12 +136,11 @@ class UpdateSettings extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Version installée : ${updater.current}. Vos comptes, serveurs '
-                'et favoris sont conservés à chaque mise à jour.',
+                tr.installedVersion(updater.current),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Vérifier au démarrage'),
+                title: Text(tr.checkAtStartup),
                 value: state.checkUpdates,
                 onChanged: state.setCheckUpdates,
               ),
@@ -154,7 +153,7 @@ class UpdateSettings extends StatelessWidget {
                     OutlinedButton(
                       onPressed: checking ? null : updater.check,
                       child: Text(
-                        checking ? 'Vérification…' : 'Vérifier maintenant',
+                        checking ? tr.checking : tr.checkNow,
                       ),
                     ),
                     if (updater.message != null) Text(updater.message!),

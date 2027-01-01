@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'shell.dart';
 import 'themes.dart';
@@ -39,7 +40,7 @@ class _LoginPageState extends State<LoginPage> {
     if (_busy) return;
     // Jellyfin autorise les comptes sans mot de passe.
     if (_url.text.trim().isEmpty || _username.text.trim().isEmpty) {
-      setState(() => _error = 'Indiquez l’adresse et l’utilisateur.');
+      setState(() => _error = tr.missingAddressOrUser);
       return;
     }
     setState(() {
@@ -79,22 +80,22 @@ class _LoginPageState extends State<LoginPage> {
                 keyboardType: TextInputType.url,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  labelText: 'Adresse du serveur',
-                  hintText: jellyfin ? '192.168.1.10:8096' : '192.168.1.10:4533',
-                  helperText: 'Sans http:// ni https://, https est essayé '
-                      'en premier.',
+                  labelText: tr.serverAddress,
+                  hintText:
+                      jellyfin ? '192.168.1.10:8096' : '192.168.1.10:4533',
+                  helperText: tr.serverAddressHelp,
                 ),
               ),
               TextField(
                 controller: _username,
                 autocorrect: false,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Utilisateur'),
+                decoration: InputDecoration(labelText: tr.username),
               ),
               TextField(
                 controller: _password,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Mot de passe'),
+                decoration: InputDecoration(labelText: tr.password),
                 onSubmitted: (_) => _submit(),
               ),
               if (_error != null)
@@ -109,7 +110,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Connexion…' : 'Se connecter'),
+                child: Text(_busy ? tr.signingIn : tr.signIn),
               ),
             ]),
           ),

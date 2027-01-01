@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'l10n.dart';
 import 'xtream.dart';
 
 /// Trouve l'adresse d'un serveur. Sans protocole, essaie https puis http.
@@ -22,7 +23,7 @@ Future<String> resolveServer(
     if (uri == null ||
         uri.host.isEmpty ||
         !uri.isScheme('http') && !uri.isScheme('https')) {
-      throw const SourceException('Adresse du serveur invalide');
+      throw SourceException(tr.errorServerAddress);
     }
     final path =
         uri.path.replaceFirst(webPath, '').replaceFirst(RegExp(r'/+$'), '');
@@ -33,15 +34,14 @@ Future<String> resolveServer(
       // On essaie l'adresse suivante.
     }
   }
-  throw const SourceException(
-      'Serveur introuvable. Vérifiez l’adresse et le port.');
+  throw SourceException(tr.errorServerNotFound);
 }
 
 dynamic decodeJson(http.Response response) {
   try {
     return jsonDecode(utf8.decode(response.bodyBytes));
   } on FormatException {
-    throw const SourceException('Réponse du serveur illisible');
+    throw SourceException(tr.errorUnreadableReply);
   }
 }
 

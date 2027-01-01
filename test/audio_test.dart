@@ -33,8 +33,8 @@ void main() {
     expect(equalizer.headroom, closeTo(-6, 0.1));
 
     // Des bandes voisines s'additionnent : la marge en tient compte.
-    equalizer.setPreset('Basses');
-    expect(equalizer.preset, 'Basses');
+    equalizer.setPreset('bass');
+    expect(equalizer.preset, 'bass');
     expect(equalizer.headroom, lessThan(-7));
 
     final copy = Equalizer()..restore(equalizer.toJson());
@@ -43,7 +43,7 @@ void main() {
     expect(equalizer.filter, '');
     expect(equalizer.headroom, 0);
     copy.restore({'gains': 'invalide'});
-    expect(copy.preset, 'Basses');
+    expect(copy.preset, 'bass');
   });
 
   test('Spectre : la bonne barre monte, puis retombe', () {
@@ -87,7 +87,7 @@ void main() {
 
     await tester.tap(find.text('Basses'));
     await tester.pump();
-    expect(equalizer.preset, 'Basses');
+    expect(equalizer.preset, 'bass');
 
     await tester.tap(find.byTooltip('Fermer'));
     await tester.pumpAndSettle();

@@ -10,3 +10,5 @@
 .idea/
 pubspec.lock
 __pycache__/
+# Écrits par flutter depuis les fichiers .arb
+/lib/l10n/*.dart

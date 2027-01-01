@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'l10n.dart';
 import 'models.dart';
 import 'server.dart';
 import 'xtream.dart';
@@ -67,8 +68,8 @@ class NavidromeClient extends ChangeNotifier implements PlaybackReporter {
     String password,
   ) async {
     final base = await resolveServer(url, RegExp(r'/app(/.*)?$'), (base) async {
-      final response = await client.get(Uri.parse('$base/rest/ping.view')
-          .replace(queryParameters: {
+      final response = await client
+          .get(Uri.parse('$base/rest/ping.view').replace(queryParameters: {
         'v': '1.16.1',
         'c': 'RATEL',
         'f': 'json',
@@ -111,21 +112,21 @@ class NavidromeClient extends ChangeNotifier implements PlaybackReporter {
         .get(_uri(method, query))
         .timeout(const Duration(seconds: 30));
     if (response.statusCode != 200) {
-      throw SourceException('Le serveur a répondu ${response.statusCode}');
+      throw SourceException(tr.errorStatus(response.statusCode));
     }
     final body = decodeJson(response);
     final data = body is Map ? body['subsonic-response'] : null;
     if (data is! Map<String, dynamic>) {
-      throw const SourceException('Réponse du serveur illisible');
+      throw SourceException(tr.errorUnreadableReply);
     }
     if (data['status'] != 'ok') {
       final error = data['error'];
       final code = error is Map ? error['code'] : null;
       throw SourceException(switch (code) {
-        40 => 'Utilisateur ou mot de passe refusé',
-        50 => 'Votre compte n’a pas le droit de faire cette modification',
-        70 => 'Élément introuvable sur le serveur',
-        _ => 'Navidrome a refusé la demande (code $code)',
+        40 => tr.errorCredentials,
+        50 => tr.errorNotAllowed,
+        70 => tr.errorNotFound,
+        _ => tr.errorNavidrome(code),
       });
     }
     return data;
@@ -152,7 +153,9 @@ class NavidromeClient extends ChangeNotifier implements PlaybackReporter {
       id: text(a['id']),
       type: MusicType.artist,
       name: text(a['name']),
-      subtitle: a['albumCount'] == null ? '' : '${a['albumCount']} album(s)',
+      subtitle: a['albumCount'] is num
+          ? tr.albumCount((a['albumCount'] as num).toInt())
+          : '',
       cover: _cover(a['coverArt']),
     );
   }
@@ -213,7 +216,7 @@ class NavidromeClient extends ChangeNotifier implements PlaybackReporter {
           id: text(p['id']),
           type: MusicType.playlist,
           name: text(p['name']),
-          subtitle: '${p['songCount'] ?? 0} titre(s)',
+          subtitle: tr.songCount((p['songCount'] as num? ?? 0).toInt()),
           cover: _cover(p['coverArt']),
           // Les anciens serveurs n'envoient pas « readonly ».
           editable: p['readonly'] is bool
@@ -316,8 +319,7 @@ class NavidromeClient extends ChangeNotifier implements PlaybackReporter {
   ) async {
     final current = await songs(playlist);
     if (index >= current.length || current[index].mediaId != songId) {
-      throw const SourceException(
-          'La playlist a changé : actualisez avant de réessayer.');
+      throw SourceException(tr.errorPlaylistChanged);
     }
     await _get('updatePlaylist', {
       'playlistId': playlist.id,
@@ -336,8 +338,8 @@ class NavidromeClient extends ChangeNotifier implements PlaybackReporter {
       _get('scrobble', {'id': channel.mediaId, 'submission': 'false'});
 
   @override
-  Future<void> progress(Channel channel, Duration position, bool paused) async {
-  }
+  Future<void> progress(
+      Channel channel, Duration position, bool paused) async {}
 
   /// Compte l'écoute après la moitié du titre ou quatre minutes.
   @override

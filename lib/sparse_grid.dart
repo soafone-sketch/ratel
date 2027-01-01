@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'media_widgets.dart';
 
 /// Permet d'aller directement à un élément de la grille.
@@ -154,7 +155,7 @@ class _SparseGridState<T extends Object?> extends State<SparseGrid<T>> {
       if (_error != null) return ErrorRetry(message: _error!, onRetry: _retry);
       return const Center(child: CircularProgressIndicator());
     }
-    if (total == 0) return const Center(child: Text('Aucun résultat'));
+    if (total == 0) return Center(child: Text(tr.noResults));
     return Column(children: [
       Expanded(
         child: LayoutBuilder(builder: (context, constraints) {
@@ -188,7 +189,7 @@ class _SparseGridState<T extends Object?> extends State<SparseGrid<T>> {
           title: Text(_error!),
           trailing: TextButton(
             onPressed: _retry,
-            child: const Text('Réessayer'),
+            child: Text(tr.retry),
           ),
         ),
     ]);
