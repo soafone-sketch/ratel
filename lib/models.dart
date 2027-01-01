@@ -152,6 +152,25 @@ class Playlist {
       );
 }
 
+/// Émission d'une chaîne. Heures en secondes depuis 1970.
+class Programme {
+  const Programme({
+    required this.start,
+    required this.stop,
+    required this.title,
+    this.description = '',
+  });
+
+  final int start;
+  final int stop;
+  final String title;
+  final String description;
+
+  /// Part déjà diffusée, de 0 à 1.
+  double progress(int now) =>
+      ((now - start) / (stop - start)).clamp(0.0, 1.0);
+}
+
 enum SourceType { url, file, xtream, jellyfin, navidrome }
 
 class Source {

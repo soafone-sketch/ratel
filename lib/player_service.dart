@@ -8,6 +8,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import 'equalizer.dart';
+import 'guide.dart';
 import 'models.dart';
 import 'xtream.dart';
 
@@ -77,6 +78,9 @@ class PlayerService extends ChangeNotifier {
       await platform.setProperty('af', equalizer.filter);
     });
   }
+
+  /// Programmes des chaînes, affichés à côté de la vidéo.
+  Guide? guide;
 
   Channel? current;
 

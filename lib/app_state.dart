@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import 'package:http/http.dart' as http;
 
+import 'guide.dart';
 import 'jellyfin.dart';
 import 'models.dart';
 import 'navidrome.dart';
@@ -56,11 +57,15 @@ Future<void> importOldSettings(Directory directory) async {
 }
 
 class AppState extends ChangeNotifier {
-  AppState(this.directory, {http.Client? client})
-      : _client = client ?? http.Client();
+  AppState(this.directory, {http.Client? client, int Function()? clock})
+      : _client = client ?? http.Client(),
+        _clock = clock;
 
   final Directory directory;
   final http.Client _client;
+
+  /// Remplace l'heure dans les tests.
+  final int Function()? _clock;
 
   List<Source> sources = [];
   Set<String> favorites = {};
@@ -93,6 +98,7 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? equalizer;
   Source? active;
   Playlist? playlist;
+  late final guide = Guide(directory, _client, clock: _clock);
   bool loading = false;
   String? error;
   JellyfinClient? jellyfin;
@@ -264,6 +270,7 @@ class AppState extends ChangeNotifier {
         playlist = cached;
         loading = false;
         notifyListeners();
+        unawaited(guide.open(source, cached));
         return;
       }
     } catch (_) {
@@ -282,7 +289,10 @@ class AppState extends ChangeNotifier {
     try {
       final loaded = await _load(source);
       await _cache(source).writeAsString(await compute(_encodeCache, loaded));
-      if (request == _request) playlist = loaded;
+      if (request == _request) {
+        playlist = loaded;
+        unawaited(guide.open(source, loaded, force: true));
+      }
     } catch (e) {
       if (request == _request) error = describeError(e);
     }
@@ -332,6 +342,7 @@ class AppState extends ChangeNotifier {
         if (s.id != source.id) s,
     ];
     if (await _cache(source).exists()) await _cache(source).delete();
+    await guide.forget(source.id);
     if (active?.id == source.id) {
       _request++;
       active = null;

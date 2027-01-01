@@ -22,7 +22,7 @@ Future<void> main() async {
   final directory = await getApplicationSupportDirectory();
   if (isDesktop) await importOldSettings(directory);
   final state = AppState(directory);
-  final player = PlayerService();
+  final player = PlayerService()..guide = state.guide;
   await state.init();
   unawaited(PcmTap.cleanUp());
   player.equalizer

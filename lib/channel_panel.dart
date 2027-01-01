@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import 'gamepad.dart';
+import 'guide_page.dart';
 import 'home_page.dart' show ChannelLogo;
 import 'player_service.dart';
 import 'themes.dart';
@@ -84,7 +85,11 @@ class _ChannelOverlayState extends State<ChannelOverlay> {
       skipTraversal: true,
       onKeyEvent: _onKey,
       child: ListenableBuilder(
-        listenable: Listenable.merge([widget.player, _mode]),
+        listenable: Listenable.merge([
+          widget.player,
+          widget.player.guide,
+          _mode,
+        ]),
         builder: (context, _) {
           final available = widget.player.hasCategory;
           final open = available && _mode.value != ChannelPanelMode.closed;
@@ -145,7 +150,7 @@ class _ChannelPanel extends StatefulWidget {
 }
 
 class _ChannelPanelState extends State<_ChannelPanel> {
-  static const _rowHeight = 58.0;
+  static const _rowHeight = 66.0;
 
   final _focus = FocusNode();
   late final ScrollController _scroll;
@@ -241,6 +246,7 @@ class _ChannelPanelState extends State<_ChannelPanel> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    subtitle: currentProgramme(player.guide, channel),
                     onTap: () => player.playFromCategory(channel),
                   );
                 },

@@ -39,6 +39,10 @@
 
 ![Liste des chaînes et lecture](docs/captures/direct.jpg)
 
+L'écran **Programme** montre ce qui passe maintenant et ensuite :
+
+![Grille des programmes des chaînes favorites](docs/captures/programme.jpg)
+
 Sur ordinateur, les autres chaînes de la catégorie apparaissent quand la souris
 va au bord droit :
 
@@ -78,6 +82,8 @@ va au bord droit :
 
 - Comptes Xtream, playlists M3U/M3U8 et XSPF, par adresse ou fichier
 - Direct, films et séries, groupes, recherche et favoris
+- Écran Programme : ce qui passe maintenant et les 24 heures suivantes, pour les favoris, toutes les chaînes ou un groupe
+- Programme en cours sous le nom de chaque chaîne (guide XMLTV de la source, ou guide Xtream)
 - Relance automatique quand un direct coupe
 - Autres chaînes de la catégorie par-dessus la vidéo : approchez la souris du bord droit, ou touche L
 
