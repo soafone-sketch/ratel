@@ -1,0 +1,68 @@
+name: Essai Linux
+
+# Temporaire : essais de la veille.
+on:
+  push:
+    branches: [veille]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CREATE: flutter create --org fr.soafone --project-name ratel
+  PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.end.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: end
+        run: |
+          if [ -f ratel.tar.gz ]; then
+            mv ratel.tar.gz /tmp/ && git ls-files -z ':!.github/workflows/preview.yml' | xargs -0 git rm -rq --
+            mkdir -p .github/workflows
+            tar -xzf /tmp/ratel.tar.gz && git add -A ':!.github'
+            git checkout -q HEAD -- .github
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Update sources" && git push
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          cat pubspec.yaml | head -5
+
+  linux:
+    needs: unpack
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.unpack.outputs.sha }}" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: |
+          flutter pub get
+          (flutter analyze --no-fatal-infos; flutter test --reporter expanded) > /tmp/report.txt 2>&1 || true
+      - run: sh packaging/linux-deps.sh
+      - run: |
+          $CREATE --platforms=linux . > /dev/null
+          python3 packaging/prepare.py linux
+          flutter build linux --release >> /tmp/report.txt 2>&1 || true
+          mkdir /tmp/out && cp /tmp/report.txt /tmp/out/
+          cp -R build/linux/x64/release/bundle /tmp/out/ratel || true
+      - if: always()
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out && git init -q -b preview-linux
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Preview" && git push -qf "$PUSH" preview-linux
+
