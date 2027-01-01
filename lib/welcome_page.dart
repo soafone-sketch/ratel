@@ -3,17 +3,23 @@
 
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'themes.dart';
 
 enum Service {
-  jellyfin('Jellyfin', 'Films, séries et musique', Icons.movie_outlined),
-  navidrome('Navidrome', 'Votre musique', Icons.library_music_outlined),
-  xtream('Xtream', 'TV et playlists M3U', Icons.live_tv);
+  jellyfin('Jellyfin', Icons.movie_outlined),
+  navidrome('Navidrome', Icons.library_music_outlined),
+  xtream('Xtream', Icons.live_tv);
 
-  const Service(this.label, this.description, this.icon);
+  const Service(this.label, this.icon);
   final String label;
-  final String description;
   final IconData icon;
+
+  String get description => switch (this) {
+        jellyfin => tr.jellyfinSubtitle,
+        navidrome => tr.navidromeSubtitle,
+        xtream => tr.xtreamSubtitle,
+      };
 }
 
 /// Premier écran : choix du service.
@@ -79,11 +85,11 @@ class WelcomePage extends StatelessWidget {
             ),
           ),
           if (onSettings != null)
-            Positioned(
+            PositionedDirectional(
               top: 8,
-              right: 8,
+              end: 8,
               child: IconButton(
-                tooltip: 'Réglages',
+                tooltip: tr.settings,
                 onPressed: onSettings,
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -145,7 +151,7 @@ class _ServiceCardState extends State<_ServiceCard> {
       ),
       const SizedBox(height: 6),
       Text(
-        widget.account ?? 'À connecter',
+        widget.account ?? tr.notConnected,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodySmall?.copyWith(

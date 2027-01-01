@@ -12,6 +12,7 @@ import 'app_state.dart';
 import 'gamepad.dart';
 import 'guide.dart';
 import 'home_page.dart' show ChannelLogo;
+import 'l10n.dart';
 import 'models.dart';
 import 'themes.dart';
 
@@ -20,7 +21,7 @@ String _hour(int seconds) {
   return '${'${d.hour}'.padLeft(2, '0')}:${'${d.minute}'.padLeft(2, '0')}';
 }
 
-String _day(int seconds, int now) {
+String _day(BuildContext context, int seconds, int now) {
   DateTime midnight(int s) {
     final d = DateTime.fromMillisecondsSinceEpoch(s * 1000);
     return DateTime.utc(d.year, d.month, d.day);
@@ -28,9 +29,9 @@ String _day(int seconds, int now) {
 
   final day = midnight(seconds);
   return switch (day.difference(midnight(now)).inDays) {
-    0 => 'Aujourd’hui',
-    1 => 'Demain',
-    _ => '${'${day.day}'.padLeft(2, '0')}/${'${day.month}'.padLeft(2, '0')}',
+    0 => tr.today,
+    1 => tr.tomorrow,
+    _ => MaterialLocalizations.of(context).formatShortMonthDay(day),
   };
 }
 
@@ -172,7 +173,7 @@ class _GuidePageState extends State<GuidePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${channel.title} · ${_day(programme.start, guide.now)}, '
+                  '${channel.title} · ${_day(context, programme.start, guide.now)}, '
                   '${_hour(programme.start)} – ${_hour(programme.stop)}',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
@@ -189,12 +190,12 @@ class _GuidePageState extends State<GuidePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Fermer'),
+            child: Text(tr.close),
           ),
           FilledButton(
             autofocus: true,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Ouvrir la chaîne'),
+            child: Text(tr.openChannel),
           ),
         ],
       ),
@@ -202,9 +203,8 @@ class _GuidePageState extends State<GuidePage> {
     if (open == true && mounted) _open(channel, channels);
   }
 
-  static String _label(_Filter filter) => filter.favorites
-      ? 'Favoris'
-      : filter.group ?? 'Toutes les chaînes';
+  static String _label(_Filter filter) =>
+      filter.favorites ? tr.favorites : filter.group ?? tr.allChannels;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -215,10 +215,9 @@ class _GuidePageState extends State<GuidePage> {
             for (final c in live)
               if (c.group.isNotEmpty) c.group,
           };
-          final filter =
-              _filter.group == null || groups.contains(_filter.group)
-                  ? _filter
-                  : _all;
+          final filter = _filter.group == null || groups.contains(_filter.group)
+              ? _filter
+              : _all;
           final channels = [
             for (final c in live)
               if (filter.favorites
@@ -228,10 +227,10 @@ class _GuidePageState extends State<GuidePage> {
           ];
           return ThemedScaffold(
             appBar: AppBar(
-              title: const Text('Programme'),
+              title: Text(tr.guide),
               actions: [
                 IconButton(
-                  tooltip: 'Actualiser le guide',
+                  tooltip: tr.refreshGuide,
                   onPressed: guide.loading ? null : guide.refresh,
                   icon: const Icon(Icons.refresh),
                 ),
@@ -251,7 +250,8 @@ class _GuidePageState extends State<GuidePage> {
                           for (final f in <_Filter>[
                             _favorites,
                             _all,
-                            for (final g in groups) (favorites: false, group: g),
+                            for (final g in groups)
+                              (favorites: false, group: g),
                           ])
                             DropdownMenuItem(
                               value: f,
@@ -264,28 +264,29 @@ class _GuidePageState extends State<GuidePage> {
                         onChanged: (value) => setState(() => _filter = value!),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Plus tôt',
-                      onPressed: () => _shift(-2),
-                      icon: const Icon(Icons.chevron_left),
-                    ),
-                    TextButton(
-                      onPressed: () => _moveTo(_nowOffset),
-                      child: const Text('Maintenant'),
-                    ),
-                    IconButton(
-                      tooltip: 'Plus tard',
-                      onPressed: () => _shift(2),
-                      icon: const Icon(Icons.chevron_right),
-                    ),
+                    LeftToRight(
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        tooltip: tr.earlier,
+                        onPressed: () => _shift(-2),
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      TextButton(
+                        onPressed: () => _moveTo(_nowOffset),
+                        child: Text(tr.now),
+                      ),
+                      IconButton(
+                        tooltip: tr.later,
+                        onPressed: () => _shift(2),
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                    ])),
                   ]),
                 ),
                 if (guide.error != null || guide.loading)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                    child: Text(guide.error ??
-                        'Téléchargement du guide : cela peut prendre une '
-                            'minute.'),
+                    child: Text(guide.error ?? tr.downloadingGuide),
                   ),
                 Expanded(
                   child: channels.isEmpty
@@ -294,14 +295,13 @@ class _GuidePageState extends State<GuidePage> {
                             padding: const EdgeInsets.all(24),
                             child: Text(
                               filter.favorites
-                                  ? 'Aucune chaîne en favori. Touchez l’étoile '
-                                      'd’une chaîne pour la voir ici.'
-                                  : 'Aucune chaîne en direct.',
+                                  ? tr.noFavoriteChannel
+                                  : tr.noLiveChannel,
                               textAlign: TextAlign.center,
                             ),
                           ),
                         )
-                      : _grid(channels),
+                      : LeftToRight(child: _grid(channels)),
                 ),
               ]),
             ),
@@ -435,7 +435,7 @@ class _Hours extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
-                    _day(start + (offset / minute * 60).round(), now),
+                    _day(context, start + (offset / minute * 60).round(), now),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: style,
@@ -519,7 +519,7 @@ class _Row extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      loading ? 'Chargement…' : 'Programme inconnu',
+                      loading ? tr.loading : tr.unknownProgramme,
                       style: TextStyle(color: colors.onSurfaceVariant),
                     ),
                   ),
@@ -702,7 +702,7 @@ class _Block extends StatelessWidget {
                 ),
               ),
             ),
-        ),
+          ),
         ),
       ),
     );

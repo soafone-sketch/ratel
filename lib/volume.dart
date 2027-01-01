@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'player_service.dart';
 
 /// Réglage du son, affiché sur ordinateur.
@@ -20,7 +21,7 @@ class VolumeControl extends StatelessWidget {
           final volume = (snapshot.data ?? 100).clamp(0.0, 100.0);
           return Row(mainAxisSize: MainAxisSize.min, children: [
             IconButton(
-              tooltip: volume == 0 ? 'Rétablir le son' : 'Couper le son',
+              tooltip: volume == 0 ? tr.unmute : tr.mute,
               onPressed: player.toggleMute,
               icon: Icon(volume == 0
                   ? Icons.volume_off

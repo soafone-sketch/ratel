@@ -4,6 +4,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 
+import 'l10n.dart';
 import 'player_service.dart';
 
 /// Garde la musique active en arrière-plan et affiche la notification Android.
@@ -11,9 +12,9 @@ Future<void> startAudioHandler(PlayerService player) async {
   try {
     await AudioService.init(
       builder: () => _RatelAudioHandler(player),
-      config: const AudioServiceConfig(
+      config: AudioServiceConfig(
         androidNotificationChannelId: 'fr.soafone.ratel.audio',
-        androidNotificationChannelName: 'Lecture de musique',
+        androidNotificationChannelName: tr.musicChannel,
       ),
     );
   } catch (e) {

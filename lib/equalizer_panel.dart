@@ -8,9 +8,23 @@ import 'package:flutter/services.dart';
 
 import 'equalizer.dart';
 import 'gamepad.dart';
+import 'l10n.dart';
 import 'themes.dart';
 
 bool _open = false;
+
+String _presetName(String preset) => switch (preset) {
+      'flat' => tr.presetFlat,
+      'bass' => tr.presetBass,
+      'voice' => tr.presetVoice,
+      'rock' => tr.presetRock,
+      'pop' => tr.presetPop,
+      'electro' => tr.presetElectro,
+      'jazz' => tr.presetJazz,
+      'classical' => tr.presetClassical,
+      'treble' => tr.presetTreble,
+      _ => preset,
+    };
 
 /// Affiche l'égaliseur par-dessus l'écran, sans masquer ni couper la lecture.
 Future<void> showEqualizer(BuildContext context, Equalizer equalizer) async {
@@ -20,7 +34,7 @@ Future<void> showEqualizer(BuildContext context, Equalizer equalizer) async {
     await showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Fermer l’égaliseur',
+      barrierLabel: tr.closeEqualizer,
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 180),
       transitionBuilder: (_, animation, __, child) => SlideTransition(
@@ -49,7 +63,7 @@ class EqualizerButton extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: equalizer,
         builder: (context, _) => IconButton(
-          tooltip: 'Égaliseur',
+          tooltip: tr.equalizer,
           isSelected: equalizer.enabled,
           onPressed: () => showEqualizer(context, equalizer),
           icon: const Icon(Icons.equalizer),
@@ -86,11 +100,11 @@ class EqualizerPanel extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 0),
                   child: Row(children: [
                     Expanded(
                       child: Text(
-                        'Égaliseur',
+                        tr.equalizer,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -99,7 +113,7 @@ class EqualizerPanel extends StatelessWidget {
                       onChanged: equalizer.setEnabled,
                     ),
                     IconButton(
-                      tooltip: 'Fermer',
+                      tooltip: tr.close,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close),
                     ),
@@ -113,9 +127,9 @@ class EqualizerPanel extends StatelessWidget {
                     children: [
                       for (final name in Equalizer.presets.keys)
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
-                            label: Text(name),
+                            label: Text(_presetName(name)),
                             selected: equalizer.preset == name,
                             onSelected: (_) => equalizer.setPreset(name),
                           ),
@@ -267,15 +281,14 @@ class _BandState extends State<_Band> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final frequency = Equalizer.frequencies[widget.band];
-    final name =
-        frequency < 1000 ? '$frequency' : '${frequency ~/ 1000}k';
+    final name = frequency < 1000 ? '$frequency' : '${frequency ~/ 1000}k';
     final gain = _gain;
     final value = gain == gain.roundToDouble()
         ? gain.toStringAsFixed(0)
         : gain.toStringAsFixed(1);
     // Annoncées par les lecteurs d'écran.
     String announce(double gain) =>
-        '${gain.clamp(-Equalizer.maxGain, Equalizer.maxGain)} décibels';
+        tr.decibels(gain.clamp(-Equalizer.maxGain, Equalizer.maxGain));
     final small = Theme.of(context).textTheme.labelSmall;
     return PadHandler(
       onCommand: _onPad,
@@ -285,7 +298,7 @@ class _BandState extends State<_Band> {
         onFocusChange: (value) => setState(() => _focused = value),
         child: Semantics(
           slider: true,
-          label: '$frequency hertz',
+          label: tr.hertz(frequency),
           value: announce(gain),
           increasedValue: announce(gain + 1),
           decreasedValue: announce(gain - 1),

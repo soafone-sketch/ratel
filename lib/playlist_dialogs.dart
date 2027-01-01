@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'navidrome.dart';
 
 void showMessage(BuildContext context, String message) {
@@ -69,15 +70,15 @@ class _NameDialogState extends State<_NameDialog> {
         content: TextField(
           controller: _controller,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nom'),
+          decoration: InputDecoration(labelText: tr.name),
           onSubmitted: (_) => _submit(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Annuler'),
+            child: Text(tr.cancel),
           ),
-          FilledButton(onPressed: _submit, child: const Text('Valider')),
+          FilledButton(onPressed: _submit, child: Text(tr.confirm)),
         ],
       );
 }
@@ -87,12 +88,12 @@ Future<void> createPlaylist(
   NavidromeClient client, [
   List<String> songIds = const [],
 ]) async {
-  final name = await askName(context, 'Nouvelle playlist');
+  final name = await askName(context, tr.newPlaylist);
   if (name == null || !context.mounted) return;
   await runChange(
     context,
     () => client.createPlaylist(name, songIds),
-    'Playlist « $name » créée',
+    tr.playlistCreated(name),
   );
 }
 
@@ -117,12 +118,12 @@ Future<void> addToPlaylist(
   final choice = await showDialog<String>(
     context: context,
     builder: (context) => SimpleDialog(
-      title: const Text('Ajouter à une playlist'),
+      title: Text(tr.addToPlaylist),
       children: [
         ListTile(
           autofocus: true,
           leading: const Icon(Icons.add),
-          title: const Text('Nouvelle playlist'),
+          title: Text(tr.newPlaylist),
           onTap: () => Navigator.of(context).pop(''),
         ),
         for (final p in playlists)
@@ -141,7 +142,7 @@ Future<void> addToPlaylist(
   await runChange(
     context,
     () => client.addToPlaylist(choice, songIds),
-    'Ajouté à « $name »',
+    tr.addedToPlaylist(name),
   );
 }
 
@@ -165,7 +166,7 @@ class StarButton extends StatelessWidget {
         builder: (context, _) {
           final starred = client.isStarred(id);
           return IconButton(
-            tooltip: starred ? 'Retirer des favoris' : 'Ajouter aux favoris',
+            tooltip: starred ? tr.removeFromFavorites : tr.addToFavorites,
             onPressed: () => toggleStar(context, client, id, type),
             icon: Icon(starred ? Icons.favorite : Icons.favorite_border),
           );

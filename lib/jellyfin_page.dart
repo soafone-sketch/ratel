@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'jellyfin.dart';
 import 'jellyfin_browser.dart';
+import 'l10n.dart';
 import 'media_widgets.dart';
 import 'player_page.dart';
 import 'player_service.dart';
@@ -27,10 +28,9 @@ void _open(
 ) {
   if (!item.isPlayable) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) =>
-          item.isLibrary
-              ? _LibraryPage(client: client, player: player, library: item)
-              : _FolderPage(client: client, player: player, folder: item),
+      builder: (_) => item.isLibrary
+          ? _LibraryPage(client: client, player: player, library: item)
+          : _FolderPage(client: client, player: player, folder: item),
     ));
     return;
   }
@@ -41,7 +41,7 @@ void _open(
   player.play(
     client.toChannel(item),
     queue,
-    label: item.isEpisode ? item.subtitle : 'Dans cette liste',
+    label: item.isEpisode ? item.subtitle : tr.inThisList,
   );
   if (item.isAudio) return;
   Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
@@ -113,12 +113,12 @@ class _JellyfinPageState extends State<JellyfinPage> {
         title: const Text('Jellyfin'),
         actions: [
           IconButton(
-            tooltip: 'Actualiser',
+            tooltip: tr.refresh,
             onPressed: _refresh,
             icon: const Icon(Icons.refresh),
           ),
           IconButton(
-            tooltip: 'Se déconnecter',
+            tooltip: tr.signOut,
             onPressed: widget.onLogout,
             icon: const Icon(Icons.logout),
           ),
@@ -167,9 +167,9 @@ class _JellyfinPageState extends State<JellyfinPage> {
                   [featured.first],
                 ),
               ),
-            _row('Bibliothèques', views, 170),
-            _row('Reprendre', resume, 260),
-            _row('À suivre', nextUp, 260),
+            _row(tr.libraries, views, 170),
+            _row(tr.continueWatching, resume, 260),
+            _row(tr.nextUp, nextUp, 260),
           ]);
         },
       );
@@ -249,7 +249,7 @@ class _Hero extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: onPlay,
                     icon: const Icon(Icons.play_arrow),
-                    label: Text(started ? 'Reprendre' : 'Lire'),
+                    label: Text(started ? tr.resume : tr.play),
                   ),
                 ],
               ),

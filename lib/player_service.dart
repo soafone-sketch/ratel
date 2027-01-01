@@ -9,6 +9,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 
 import 'equalizer.dart';
 import 'guide.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'xtream.dart';
 
@@ -22,7 +23,7 @@ class PlayerService extends ChangeNotifier {
     equalizer.addListener(_scheduleEqualizer);
     _subscriptions = [
       player.stream.error.listen((_) {
-        error = 'Lecture impossible : flux indisponible ou format non géré.';
+        error = tr.errorPlayback;
         notifyListeners();
       }),
       player.stream.position.listen((position) {
@@ -117,7 +118,7 @@ class PlayerService extends ChangeNotifier {
   String get categoryLabel {
     if (!_byGroup) return _label;
     final group = current?.group ?? '';
-    return group.isEmpty ? 'Sans groupe' : group;
+    return group.isEmpty ? tr.noGroup : group;
   }
 
   void toggleChannelPanel() {
@@ -147,12 +148,12 @@ class PlayerService extends ChangeNotifier {
     List<Channel> queue, {
     List<Channel>? catalog,
     bool byGroup = false,
-    String label = 'Dans cette liste',
+    String? label,
   }) async {
     _queue = queue;
     _catalog = catalog ?? queue;
     _byGroup = byGroup;
-    _label = label;
+    _label = label ?? tr.inThisList;
     _category = null;
     _retries = 0;
     await _open(channel);

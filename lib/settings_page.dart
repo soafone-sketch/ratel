@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'gamepad.dart';
 import 'gamepad_page.dart';
+import 'l10n.dart';
 import 'themes.dart';
 import 'update_widgets.dart';
 import 'updater.dart';
@@ -24,7 +25,7 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ThemedScaffold(
-        appBar: AppBar(title: const Text('Réglages')),
+        appBar: AppBar(title: Text(tr.settings)),
         body: SafeArea(
           child: Column(children: [
             Expanded(
@@ -33,17 +34,25 @@ class SettingsPage extends StatelessWidget {
                 builder: (context, appearance, _) => ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    const _Heading('Apparence'),
+                    _Heading(tr.appearance),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final (mode, label, icon) in const [
-                          (ThemeMode.dark, 'Sombre', Icons.dark_mode_outlined),
-                          (ThemeMode.light, 'Clair', Icons.light_mode_outlined),
+                        for (final (mode, label, icon) in [
+                          (
+                            ThemeMode.dark,
+                            tr.themeDark,
+                            Icons.dark_mode_outlined
+                          ),
+                          (
+                            ThemeMode.light,
+                            tr.themeLight,
+                            Icons.light_mode_outlined
+                          ),
                           (
                             ThemeMode.system,
-                            'Automatique',
+                            tr.automatic,
                             Icons.brightness_auto_outlined,
                           ),
                         ])
@@ -66,7 +75,7 @@ class SettingsPage extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          'Le thème ${appearance.theme.label} est toujours sombre.',
+                          tr.themeAlwaysDark(appearance.theme.label),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
@@ -88,13 +97,16 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 28),
+                    _Heading(tr.language),
+                    _LanguageTile(state: state),
+                    const SizedBox(height: 28),
                     // Sur Android, le système gère lui-même la manette.
                     if (isDesktop) ...[
-                      const _Heading('Manette'),
+                      _Heading(tr.gamepad),
                       _GamepadTile(state: state),
                       const SizedBox(height: 28),
                     ],
-                    const _Heading('Mises à jour'),
+                    _Heading(tr.updates),
                     UpdateSettings(state: state, updater: updater),
                   ],
                 ),
@@ -102,6 +114,51 @@ class SettingsPage extends StatelessWidget {
             ),
             UpdateBar(updater: updater),
           ]),
+        ),
+      );
+}
+
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile({required this.state});
+
+  final AppState state;
+
+  Future<void> _choose(BuildContext context) async {
+    final current = state.language.value;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(tr.language),
+        children: [
+          for (final MapEntry(key: code, value: name)
+              in {'': tr.systemLanguage, ...languages}.entries)
+            ListTile(
+              autofocus: code == current,
+              selected: code == current,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              title: Text(name),
+              trailing: code == current ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(context).pop(code),
+            ),
+        ],
+      ),
+    );
+    if (choice != null) state.setLanguage(choice);
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: state.language,
+        builder: (context, choice, _) => Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            leading: const Icon(Icons.translate),
+            title: Text(languages[tr.localeName] ?? tr.localeName),
+            subtitle: choice.isEmpty ? Text(tr.systemLanguage) : null,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _choose(context),
+          ),
         ),
       );
 }
@@ -119,12 +176,8 @@ class _GamepadTile extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: ListTile(
             leading: const Icon(Icons.sports_esports_outlined),
-            title: const Text('Attribution des boutons'),
-            subtitle: Text(switch (state.gamepad.changed) {
-              0 => 'Configuration d’origine',
-              1 => '1 bouton modifié',
-              final n => '$n boutons modifiés',
-            }),
+            title: Text(tr.buttonMapping),
+            subtitle: Text(tr.buttonsChanged(state.gamepad.changed)),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => GamepadPage(mapping: state.gamepad),
@@ -168,7 +221,7 @@ class _Preview extends StatelessWidget {
     final colors = data.colorScheme;
     Widget block(Color color) => Expanded(
           child: Container(
-            margin: const EdgeInsets.only(right: 6),
+            margin: const EdgeInsetsDirectional.only(end: 6),
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(theme.radius / 2),

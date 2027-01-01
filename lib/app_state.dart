@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'gamepad_mapping.dart';
 import 'guide.dart';
 import 'jellyfin.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'navidrome.dart';
 import 'parsers.dart';
@@ -86,6 +87,14 @@ class AppState extends ChangeNotifier {
     _saveSoon();
   }
 
+  /// Code de la langue choisie. Vide : celle de l'appareil.
+  final language = ValueNotifier<String>('');
+
+  void setLanguage(String value) {
+    language.value = value;
+    _saveSoon();
+  }
+
   /// Cherche une nouvelle version au démarrage.
   bool checkUpdates = true;
 
@@ -125,14 +134,15 @@ class AppState extends ChangeNotifier {
         favorites = (data['favorites'] as List).cast<String>().toSet();
         volume = (data['volume'] as num? ?? 100).toDouble();
         checkUpdates = data['checkUpdates'] as bool? ?? true;
+        language.value = data['language'] as String? ?? '';
         equalizer = data['equalizer'] as Map<String, dynamic>?;
         if (data['gamepad'] case final Map<String, dynamic> buttons) {
           gamepad.restore(buttons);
         }
         appearance.value = (
           theme: AppTheme.values.asNameMap()[data['theme']] ?? AppTheme.ratel,
-          mode: ThemeMode.values.asNameMap()[data['themeMode']] ??
-              ThemeMode.dark,
+          mode:
+              ThemeMode.values.asNameMap()[data['themeMode']] ?? ThemeMode.dark,
         );
         for (final s in sources) {
           if (s.id == data['active']) active = s;
@@ -142,7 +152,7 @@ class AppState extends ChangeNotifier {
         }
       }
     } catch (_) {
-      error = 'Réglages illisibles : ajoutez à nouveau votre source.';
+      error = tr.errorUnreadableSettings;
     }
     gamepad.addListener(_saveSoon);
     notifyListeners();
@@ -247,6 +257,7 @@ class AppState extends ChangeNotifier {
         'favorites': favorites.toList(),
         'volume': volume,
         'checkUpdates': checkUpdates,
+        'language': language.value,
         'equalizer': equalizer,
         'gamepad': gamepad.toJson(),
         'theme': appearance.value.theme.name,
@@ -316,21 +327,20 @@ class AppState extends ChangeNotifier {
       case SourceType.xtream:
         return XtreamClient(source, _client).load();
       case SourceType.file:
-        throw const SourceException(
-            'Pour mettre à jour un fichier, ajoutez-le à nouveau.');
+        throw SourceException(tr.errorRefreshFile);
       case SourceType.jellyfin:
       case SourceType.navidrome:
-        throw const SourceException('Source IPTV invalide');
+        throw SourceException(tr.errorIptvSource);
       case SourceType.url:
         final uri = Uri.tryParse(source.url.trim());
         if (uri == null || !uri.isScheme('http') && !uri.isScheme('https')) {
-          throw const SourceException('Adresse de playlist invalide');
+          throw SourceException(tr.errorPlaylistAddress);
         }
         final response = await _client.get(uri, headers: {
           'User-Agent': defaultUserAgent,
         }).timeout(const Duration(seconds: 90));
         if (response.statusCode != 200) {
-          throw SourceException('Le serveur a répondu ${response.statusCode}');
+          throw SourceException(tr.errorStatus(response.statusCode));
         }
         return compute(_parseText, decodeBytes(response.bodyBytes));
     }
@@ -385,6 +395,6 @@ class AppState extends ChangeNotifier {
 String describeError(Object error) => switch (error) {
       SourceException(:final message) => message,
       FormatException(:final message) => message,
-      TimeoutException() => 'Le serveur ne répond pas.',
-      _ => 'Connexion impossible. Vérifiez l’adresse et le réseau.',
+      TimeoutException() => tr.errorTimeout,
+      _ => tr.errorConnection,
     };

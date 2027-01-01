@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
+
 /// Lettres empilées au bord droit. Un appui ou un glissement choisit la lettre.
 class AlphabetBar extends StatefulWidget {
   const AlphabetBar({super.key, required this.current, required this.onSelect});
@@ -70,7 +72,7 @@ class _AlphabetBarState extends State<AlphabetBar> {
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: 'Aller à ${_letters[i]}',
+                    label: tr.goToLetter(_letters[i]),
                     excludeSemantics: true,
                     child: InkResponse(
                       radius: 18,
@@ -94,8 +96,8 @@ class _AlphabetBarState extends State<AlphabetBar> {
             ]),
           ),
           if (dragged != null)
-            Positioned(
-              right: 44,
+            PositionedDirectional(
+              end: 44,
               top: (_letters.indexOf(dragged) / _letters.length * height - 16)
                   .clamp(0.0, height > 60 ? height - 60 : 0.0),
               child: IgnorePointer(

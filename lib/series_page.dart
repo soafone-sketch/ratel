@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'player_page.dart';
 import 'player_service.dart';
@@ -45,7 +46,7 @@ class _SeriesPageState extends State<SeriesPage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (episodes.isEmpty) {
-              return const Center(child: Text('Aucun épisode'));
+              return Center(child: Text(tr.noEpisode));
             }
             return ListView.builder(
               itemCount: episodes.length,

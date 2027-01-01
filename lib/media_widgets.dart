@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'themes.dart';
 
 class Cover extends StatelessWidget {
@@ -98,9 +99,9 @@ class _MediaCardState extends State<MediaCard> {
                 child: Stack(fit: StackFit.expand, children: [
                   Cover(url: widget.cover, icon: widget.icon),
                   if (widget.done)
-                    Positioned(
+                    PositionedDirectional(
                       top: 6,
-                      right: 6,
+                      end: 6,
                       child: CircleAvatar(
                         radius: 11,
                         backgroundColor: colors.primary,
@@ -221,7 +222,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
       if (_error != null) return ErrorRetry(message: _error!, onRetry: _retry);
-      if (_done) return const Center(child: Text('Rien à afficher'));
+      if (_done) return Center(child: Text(tr.nothingToShow));
       return const Center(child: CircularProgressIndicator());
     }
     return Column(children: [
@@ -248,7 +249,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
           title: Text(_error!),
           trailing: TextButton(
             onPressed: _retry,
-            child: const Text('Réessayer'),
+            child: Text(tr.retry),
           ),
         ),
     ]);
@@ -268,7 +269,7 @@ class ErrorRetry extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
+            FilledButton(onPressed: onRetry, child: Text(tr.retry)),
           ]),
         ),
       );
@@ -301,10 +302,10 @@ class _SearchFieldState extends State<SearchField> {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             isDense: true,
-            hintText: 'Rechercher',
+            hintText: tr.search,
             prefixIcon: const Icon(Icons.search),
             suffixIcon: IconButton(
-              tooltip: 'Effacer',
+              tooltip: tr.clearSearch,
               onPressed: () {
                 _controller.clear();
                 widget.onSubmit('');

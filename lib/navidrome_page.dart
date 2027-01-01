@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'gamepad.dart';
+import 'l10n.dart';
 import 'media_widgets.dart';
 import 'models.dart';
 import 'navidrome.dart';
@@ -14,14 +15,19 @@ import 'shell.dart';
 import 'themes.dart';
 
 enum _Section {
-  recent('Récents'),
-  all('Albums'),
-  favorites('Favoris'),
-  artists('Artistes'),
-  playlists('Playlists');
+  recent,
+  all,
+  favorites,
+  artists,
+  playlists;
 
-  const _Section(this.label);
-  final String label;
+  String get label => switch (this) {
+        recent => tr.recent,
+        all => tr.albums,
+        favorites => tr.favorites,
+        artists => tr.artists,
+        playlists => tr.playlists,
+      };
 }
 
 void _openEntry(
@@ -80,15 +86,15 @@ class _EntryGrid extends StatelessWidget {
               return true;
             },
             child: MediaCard(
-            title: entry.name,
-            subtitle: entry.subtitle,
-            cover: entry.cover,
-            icon: switch (entry.type) {
-              MusicType.album => Icons.album_outlined,
-              MusicType.artist => Icons.person_outline,
-              MusicType.playlist => Icons.queue_music,
-            },
-            onTap: () => _openEntry(context, client, player, entry),
+              title: entry.name,
+              subtitle: entry.subtitle,
+              cover: entry.cover,
+              icon: switch (entry.type) {
+                MusicType.album => Icons.album_outlined,
+                MusicType.artist => Icons.person_outline,
+                MusicType.playlist => Icons.queue_music,
+              },
+              onTap: () => _openEntry(context, client, player, entry),
             ),
           );
         },
@@ -127,12 +133,12 @@ class _NavidromePageState extends State<NavidromePage> {
         title: const Text('Navidrome'),
         actions: [
           IconButton(
-            tooltip: 'Actualiser',
+            tooltip: tr.refresh,
             onPressed: () => setState(() => _version++),
             icon: const Icon(Icons.refresh),
           ),
           IconButton(
-            tooltip: 'Se déconnecter',
+            tooltip: tr.signOut,
             onPressed: widget.onLogout,
             icon: const Icon(Icons.logout),
           ),
@@ -147,7 +153,7 @@ class _NavidromePageState extends State<NavidromePage> {
             child: Row(children: [
               for (final section in _Section.values)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsetsDirectional.only(end: 8),
                   child: ChoiceChip(
                     label: Text(section.label),
                     selected: section == _section,
@@ -162,7 +168,7 @@ class _NavidromePageState extends State<NavidromePage> {
             child: FilledButton.icon(
               onPressed: () => createPlaylist(context, client),
               icon: const Icon(Icons.add),
-              label: const Text('Nouvelle playlist'),
+              label: Text(tr.newPlaylist),
             ),
           ),
         Expanded(
@@ -244,7 +250,7 @@ class _MixedResultsState extends State<_MixedResults> {
           }
           final (entries, songs) = snapshot.data!;
           if (entries.isEmpty && songs.isEmpty) {
-            return const Center(child: Text('Aucun résultat'));
+            return Center(child: Text(tr.noResults));
           }
           return ListView(children: [
             if (widget.playAll && songs.isNotEmpty)
@@ -295,7 +301,7 @@ class _PlayAll extends StatelessWidget {
             autofocus: true,
             onPressed: () => player.play(songs.first, songs),
             icon: const Icon(Icons.play_arrow),
-            label: const Text('Tout lire'),
+            label: Text(tr.playAll),
           ),
           OutlinedButton.icon(
             onPressed: () {
@@ -303,7 +309,7 @@ class _PlayAll extends StatelessWidget {
               player.play(shuffled.first, shuffled);
             },
             icon: const Icon(Icons.shuffle),
-            label: const Text('Aléatoire'),
+            label: Text(tr.shuffle),
           ),
           ...children,
         ]),
@@ -352,18 +358,18 @@ class SongTile extends StatelessWidget {
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 StarButton(client: client, id: song.mediaId),
                 PopupMenuButton<VoidCallback>(
-                  tooltip: 'Plus d’actions',
+                  tooltip: tr.moreActions,
                   onSelected: (action) => action(),
                   itemBuilder: (_) => [
                     PopupMenuItem(
                       value: () =>
                           addToPlaylist(context, client, [song.mediaId]),
-                      child: const Text('Ajouter à une playlist'),
+                      child: Text(tr.addToPlaylist),
                     ),
                     if (onRemove != null)
                       PopupMenuItem(
                         value: onRemove,
-                        child: const Text('Retirer de cette playlist'),
+                        child: Text(tr.removeFromPlaylist),
                       ),
                   ],
                 ),
@@ -414,13 +420,13 @@ class _SongsPageState extends State<_SongsPage> {
     await runChange(
       context,
       () => client.removeFromPlaylist(entry, index, song.mediaId),
-      'Titre retiré',
+      tr.songRemoved,
     );
     _reload();
   }
 
   Future<void> _rename() async {
-    final name = await askName(context, 'Renommer la playlist', _name);
+    final name = await askName(context, tr.renamePlaylist, _name);
     if (name == null || !mounted) return;
     final done =
         await runChange(context, () => client.renamePlaylist(entry.id, name));
@@ -431,18 +437,17 @@ class _SongsPageState extends State<_SongsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Supprimer « $_name » ?'),
-        content: const Text('La playlist sera supprimée du serveur. '
-            'Les titres restent dans votre bibliothèque.'),
+        title: Text(tr.deleteSourceQuestion(_name)),
+        content: Text(tr.deletePlaylistDetails),
         actions: [
           TextButton(
             autofocus: true,
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(tr.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(tr.delete),
           ),
         ],
       ),
@@ -451,7 +456,7 @@ class _SongsPageState extends State<_SongsPage> {
     final done = await runChange(
       context,
       () => client.deletePlaylist(entry.id),
-      'Playlist supprimée',
+      tr.playlistDeleted,
     );
     if (done && mounted) Navigator.of(context).pop();
   }
@@ -465,12 +470,12 @@ class _SongsPageState extends State<_SongsPage> {
               StarButton(client: client, id: entry.id, type: entry.type),
             if (entry.editable) ...[
               IconButton(
-                tooltip: 'Renommer',
+                tooltip: tr.rename,
                 onPressed: _rename,
                 icon: const Icon(Icons.edit_outlined),
               ),
               IconButton(
-                tooltip: 'Supprimer la playlist',
+                tooltip: tr.deletePlaylist,
                 onPressed: _delete,
                 icon: const Icon(Icons.delete_outline),
               ),
@@ -493,9 +498,8 @@ class _SongsPageState extends State<_SongsPage> {
             if (songs.isEmpty) {
               return Center(
                 child: Text(entry.type == MusicType.playlist
-                    ? 'Playlist vide. Ajoutez des titres depuis un album '
-                        'ou une recherche.'
-                    : 'Aucun titre'),
+                    ? tr.playlistEmpty
+                    : tr.noSongs),
               );
             }
             return ListView(children: [
@@ -507,7 +511,7 @@ class _SongsPageState extends State<_SongsPage> {
                     [for (final s in songs) s.mediaId],
                   ),
                   icon: const Icon(Icons.playlist_add),
-                  label: const Text('Ajouter à une playlist'),
+                  label: Text(tr.addToPlaylist),
                 ),
               ]),
               for (final (index, song) in songs.indexed)

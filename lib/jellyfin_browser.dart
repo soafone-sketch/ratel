@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'alphabet_bar.dart';
 import 'jellyfin.dart';
 import 'jellyfin_filter.dart';
+import 'l10n.dart';
 import 'sparse_grid.dart';
 
 /// Bibliothèque ou résultats de recherche Jellyfin, avec filtres et alphabet.
@@ -95,7 +96,7 @@ class _JellyfinBrowserState extends State<JellyfinBrowser> {
       } catch (_) {
         if (!mounted || request != _request) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Le serveur ne répond pas.')),
+          SnackBar(content: Text(tr.errorTimeout)),
         );
       }
     });
@@ -171,42 +172,42 @@ class _FilterBar extends StatelessWidget {
         child: Row(children: [
           if (searching)
             _MenuChip<JellyfinType>(
-              name: 'Tous les types',
+              name: tr.allTypes,
               value: filter.type,
               choices: {for (final t in JellyfinType.values) t: t.label},
               onSelected: (v) => onChanged(filter.copyWith(type: () => v)),
             ),
           if (genres.isNotEmpty)
             _MenuChip<String>(
-              name: 'Tous les genres',
+              name: tr.allGenres,
               value: filter.genre,
               choices: {for (final g in genres) g: g},
               onSelected: (v) => onChanged(filter.copyWith(genre: () => v)),
             ),
           if (decades.isNotEmpty)
             _MenuChip<int>(
-              name: 'Toutes les années',
+              name: tr.allYears,
               value: filter.decade,
-              choices: {for (final d in decades) d: '$d à ${d + 9}'},
+              choices: {for (final d in decades) d: tr.decade(d)},
               onSelected: (v) => onChanged(filter.copyWith(decade: () => v)),
             ),
           if (!music)
             _MenuChip<JellyfinStatus>(
-              name: 'Vus et non vus',
+              name: tr.watchedAndUnwatched,
               value: filter.status,
               choices: {for (final s in JellyfinStatus.values) s: s.label},
               onSelected: (v) => onChanged(filter.copyWith(status: () => v)),
             ),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: ChoiceChip(
-              label: const Text('Favoris'),
+              label: Text(tr.favorites),
               selected: filter.favorite,
               onSelected: (v) => onChanged(filter.copyWith(favorite: v)),
             ),
           ),
           _MenuChip<JellyfinSort>(
-            name: 'Trier : ${filter.sort.label}',
+            name: tr.sortedBy(filter.sort.label),
             icon: Icons.sort,
             value: null,
             optional: false,
@@ -217,7 +218,7 @@ class _FilterBar extends StatelessWidget {
             TextButton.icon(
               onPressed: () => onChanged(JellyfinFilter(sort: filter.sort)),
               icon: const Icon(Icons.close, size: 18),
-              label: const Text('Effacer les filtres'),
+              label: Text(tr.clearFilters),
             ),
         ]),
       );
@@ -248,7 +249,7 @@ class _MenuChip<T extends Object> extends StatelessWidget {
     final active = value != null;
     final color = active ? colors.onPrimary : colors.onSurface;
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: PopupMenuButton<VoidCallback>(
         tooltip: name,
         borderRadius: BorderRadius.circular(20),

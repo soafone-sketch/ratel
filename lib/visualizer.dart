@@ -10,6 +10,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'equalizer_panel.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'pcm_tap.dart';
 import 'player_service.dart';
@@ -41,7 +42,7 @@ class _VisualizerState extends State<Visualizer>
   Duration _last = Duration.zero;
   PcmTap? _tap;
   Channel? _song;
-  String? _message = 'Analyse du titre…';
+  String? _message = tr.analysingSong;
 
   @override
   void initState() {
@@ -77,9 +78,9 @@ class _VisualizerState extends State<Visualizer>
     _tap = null;
     if (song == null || !song.isMusic) return;
     if (song.duration > PcmTap.maxDuration) {
-      return _setMessage('Indisponible au-delà de 30 minutes');
+      return _setMessage(tr.visualizerTooLong);
     }
-    _setMessage('Analyse du titre…');
+    _setMessage(tr.analysingSong);
     _tap = PcmTap(song)..start();
   }
 
@@ -95,14 +96,15 @@ class _VisualizerState extends State<Visualizer>
       // mpv ne donne la position que quelques fois par seconde.
       final offset = _sinceUpdate.elapsed;
       samples = tap.read(
-        _position + (offset < const Duration(seconds: 1) ? offset : Duration.zero),
+        _position +
+            (offset < const Duration(seconds: 1) ? offset : Duration.zero),
         Spectrum.size,
       );
     }
     if (samples != null) {
       _setMessage(null);
     } else if (tap != null && tap.failed) {
-      _setMessage('Visualiseur indisponible pour ce titre');
+      _setMessage(tr.visualizerUnavailable);
     }
     _frame.update(samples, elapsed);
   }
@@ -112,7 +114,7 @@ class _VisualizerState extends State<Visualizer>
     final colors = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: 'Visualiseur, changer de style',
+      label: tr.visualizerNextStyle,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -292,37 +294,37 @@ class _VisualizerPageState extends State<VisualizerPage> {
   @override
   Widget build(BuildContext context) => DarkZone(
         child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(children: [
-            Row(children: [
-              const BackButton(),
+          backgroundColor: Colors.black,
+          body: SafeArea(
+            child: Column(children: [
+              Row(children: [
+                const BackButton(),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: widget.player,
+                    builder: (_, __) {
+                      final song = widget.player.current;
+                      return Text(
+                        song == null
+                            ? ''
+                            : [song.title, song.group]
+                                .where((s) => s.isNotEmpty)
+                                .join(' · '),
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    },
+                  ),
+                ),
+                EqualizerButton(equalizer: widget.player.equalizer),
+              ]),
               Expanded(
-                child: ListenableBuilder(
-                  listenable: widget.player,
-                  builder: (_, __) {
-                    final song = widget.player.current;
-                    return Text(
-                      song == null
-                          ? ''
-                          : [song.title, song.group]
-                              .where((s) => s.isNotEmpty)
-                              .join(' · '),
-                      overflow: TextOverflow.ellipsis,
-                    );
-                  },
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Visualizer(player: widget.player),
                 ),
               ),
-              EqualizerButton(equalizer: widget.player.equalizer),
             ]),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Visualizer(player: widget.player),
-              ),
-            ),
-          ]),
-        ),
+          ),
         ),
       );
 }

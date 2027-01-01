@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'equalizer_panel.dart';
 import 'gamepad.dart';
+import 'l10n.dart';
 import 'media_widgets.dart';
 import 'navidrome.dart';
 import 'navidrome_page.dart' show formatDuration;
@@ -30,7 +31,7 @@ class _PlayButton extends StatelessWidget {
           final playing = snapshot.data ?? false;
           return IconButton(
             iconSize: size,
-            tooltip: playing ? 'Pause' : 'Lecture',
+            tooltip: playing ? tr.pause : tr.play,
             onPressed: player.player.playOrPause,
             icon: Icon(playing ? Icons.pause : Icons.play_arrow),
           );
@@ -79,14 +80,18 @@ class MiniPlayer extends StatelessWidget {
                 if (isDesktop && wide) VolumeControl(player: player),
                 if (wide && client is NavidromeClient)
                   StarButton(client: client, id: song.mediaId),
-                _PlayButton(player: player),
-                IconButton(
-                  tooltip: 'Suivant',
-                  onPressed: () => player.step(1),
-                  icon: const Icon(Icons.skip_next),
+                LeftToRight(
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    _PlayButton(player: player),
+                    IconButton(
+                      tooltip: tr.next,
+                      onPressed: () => player.step(1),
+                      icon: const Icon(Icons.skip_next),
+                    ),
+                  ]),
                 ),
                 IconButton(
-                  tooltip: 'Arrêter',
+                  tooltip: tr.stop,
                   onPressed: player.stop,
                   icon: const Icon(Icons.close),
                 ),
@@ -162,16 +167,16 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   @override
   Widget build(BuildContext context) => ThemedScaffold(
         appBar: AppBar(
-          title: const Text('Lecture en cours'),
+          title: Text(tr.nowPlaying),
           actions: [
             IconButton(
-              tooltip: _visualizer ? 'Afficher la pochette' : 'Visualiseur',
+              tooltip: _visualizer ? tr.showCover : tr.visualizer,
               isSelected: _visualizer,
               onPressed: () => setState(() => _visualizer = !_visualizer),
               icon: const Icon(Icons.graphic_eq),
             ),
             IconButton(
-              tooltip: 'Visualiseur en plein écran',
+              tooltip: tr.visualizerFullScreen,
               onPressed: _openFullScreen,
               icon: const Icon(Icons.fullscreen),
             ),
@@ -181,89 +186,93 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
         body: Stack(children: [
           _backdrop(),
           SafeArea(
-          child: ListenableBuilder(
-            listenable: player,
-            builder: (context, _) {
-              final song = player.current;
-              if (song == null) {
-                return const Center(child: Text('Aucune lecture'));
-              }
-              final theme = Theme.of(context).textTheme;
-              final client = song.reporter;
-              return Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(children: [
-                  Expanded(
-                    child: _visualizer
-                        ? _fullScreen
-                            ? const SizedBox.shrink()
-                            : Visualizer(player: player)
-                        : Center(
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: Card(
-                                clipBehavior: Clip.antiAlias,
-                                elevation: 8,
-                                child: Cover(
-                                  url: song.logo,
-                                  icon: Icons.music_note,
+            child: ListenableBuilder(
+              listenable: player,
+              builder: (context, _) {
+                final song = player.current;
+                if (song == null) {
+                  return Center(child: Text(tr.nothingPlaying));
+                }
+                final theme = Theme.of(context).textTheme;
+                final client = song.reporter;
+                return Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(children: [
+                    Expanded(
+                      child: _visualizer
+                          ? _fullScreen
+                              ? const SizedBox.shrink()
+                              : Visualizer(player: player)
+                          : Center(
+                              child: AspectRatio(
+                                aspectRatio: 1,
+                                child: Card(
+                                  clipBehavior: Clip.antiAlias,
+                                  elevation: 8,
+                                  child: Cover(
+                                    url: song.logo,
+                                    icon: Icons.music_note,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    song.title,
-                    style: theme.titleLarge,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    [song.group, song.album]
-                        .where((s) => s.isNotEmpty)
-                        .join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (player.error != null) Text(player.error!),
-                  _SeekBar(player: player),
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    IconButton(
-                      iconSize: 40,
-                      tooltip: 'Précédent',
-                      onPressed: () => player.step(-1),
-                      icon: const Icon(Icons.skip_previous),
                     ),
-                    _PlayButton(player: player, size: 56),
-                    IconButton(
-                      iconSize: 40,
-                      tooltip: 'Suivant',
-                      onPressed: () => player.step(1),
-                      icon: const Icon(Icons.skip_next),
+                    const SizedBox(height: 16),
+                    Text(
+                      song.title,
+                      style: theme.titleLarge,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      [song.group, song.album]
+                          .where((s) => s.isNotEmpty)
+                          .join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (player.error != null) Text(player.error!),
+                    LeftToRight(child: _SeekBar(player: player)),
+                    LeftToRight(
+                        child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                          IconButton(
+                            iconSize: 40,
+                            tooltip: tr.previous,
+                            onPressed: () => player.step(-1),
+                            icon: const Icon(Icons.skip_previous),
+                          ),
+                          _PlayButton(player: player, size: 56),
+                          IconButton(
+                            iconSize: 40,
+                            tooltip: tr.next,
+                            onPressed: () => player.step(1),
+                            icon: const Icon(Icons.skip_next),
+                          ),
+                        ])),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (client is NavidromeClient) ...[
+                          StarButton(client: client, id: song.mediaId),
+                          IconButton(
+                            tooltip: tr.addToPlaylist,
+                            onPressed: () =>
+                                addToPlaylist(context, client, [song.mediaId]),
+                            icon: const Icon(Icons.playlist_add),
+                          ),
+                        ],
+                        if (isDesktop)
+                          VolumeControl(player: player, width: 200),
+                      ],
                     ),
                   ]),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (client is NavidromeClient) ...[
-                        StarButton(client: client, id: song.mediaId),
-                        IconButton(
-                          tooltip: 'Ajouter à une playlist',
-                          onPressed: () =>
-                              addToPlaylist(context, client, [song.mediaId]),
-                          icon: const Icon(Icons.playlist_add),
-                        ),
-                      ],
-                      if (isDesktop) VolumeControl(player: player, width: 200),
-                    ],
-                  ),
-                ]),
-              );
-            },
-          ),
+                );
+              },
+            ),
           ),
         ]),
       );
@@ -300,8 +309,7 @@ class _SeekBarState extends State<_SeekBar> {
           Slider(
             max: max > 0 ? max : 1,
             value: value,
-            onChanged:
-                max > 0 ? (v) => setState(() => _dragging = v) : null,
+            onChanged: max > 0 ? (v) => setState(() => _dragging = v) : null,
             onChangeEnd: (v) {
               player.seek(Duration(milliseconds: v.round()));
               setState(() => _dragging = null);

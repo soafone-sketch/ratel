@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import 'l10n.dart';
 import 'version.dart';
 
 /// Page à ouvrir soi-même quand la mise à jour automatique est impossible.
@@ -162,7 +163,7 @@ class Updater extends ChangeNotifier {
         'User-Agent': 'RATEL/$current',
       }).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
-        throw UpdateException('GitHub a répondu ${response.statusCode}.');
+        throw UpdateException(tr.errorGitHub(response.statusCode));
       }
       final found = Release.fromJson(
         jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
@@ -175,7 +176,7 @@ class Updater extends ChangeNotifier {
       } else {
         release = null;
         await _clean();
-        _set(UpdateStep.idle, 'RATEL est à jour.');
+        _set(UpdateStep.idle, tr.upToDate);
       }
     } catch (e) {
       _set(
@@ -184,7 +185,7 @@ class Updater extends ChangeNotifier {
             ? null
             : e is UpdateException
                 ? e.message
-                : 'Vérification impossible. Réessayez plus tard.',
+                : tr.errorUpdateCheck,
       );
     }
   }
@@ -214,11 +215,10 @@ class Updater extends ChangeNotifier {
     } on FileSystemException {
       _set(
         UpdateStep.idle,
-        'RATEL ne peut pas écrire dans son dossier ou le disque est plein. '
-        'Vous pouvez télécharger la version sur $releasesPage',
+        tr.errorUpdateDisk(releasesPage),
       );
     } catch (_) {
-      _set(UpdateStep.idle, 'Mise à jour impossible. Réessayez plus tard.');
+      _set(UpdateStep.idle, tr.errorUpdate);
     }
   }
 
@@ -231,8 +231,7 @@ class Updater extends ChangeNotifier {
         .send(http.Request('GET', target.url))
         .timeout(const Duration(seconds: 30));
     if (response.statusCode != 200) {
-      throw UpdateException(
-          'Le téléchargement a échoué (${response.statusCode}).');
+      throw UpdateException(tr.errorUpdateDownload(response.statusCode));
     }
     final output = file.openWrite();
     var received = 0;
@@ -253,8 +252,7 @@ class Updater extends ChangeNotifier {
     }
     if (!await _matches(file, target)) {
       await _clean();
-      throw const UpdateException(
-          'Le fichier reçu est abîmé : rien n’a été installé. Réessayez.');
+      throw UpdateException(tr.errorUpdateDamaged);
     }
     return file;
   }
@@ -281,8 +279,8 @@ class Updater extends ChangeNotifier {
       await _channel.invokeMethod<void>('install', {'path': archive.path});
     } on PlatformException catch (e) {
       throw UpdateException(e.code == 'aborted'
-          ? 'Installation annulée.'
-          : 'Android a refusé la mise à jour. ${e.message ?? ''}'.trim());
+          ? tr.errorUpdateCancelled
+          : tr.errorUpdateRefused(e.message ?? '').trim());
     }
   }
 
@@ -303,8 +301,7 @@ class Updater extends ChangeNotifier {
     try {
       final data = Platform.environment['XDG_DATA_HOME'] ??
           '${Platform.environment['HOME']}/.local/share';
-      final icon =
-          '$data/icons/hicolor/512x512/apps/fr.soafone.ratel.png';
+      final icon = '$data/icons/hicolor/512x512/apps/fr.soafone.ratel.png';
       if (!await File(icon).exists()) return;
       await File('${target.path}/data/flutter_assets/branding/logo.png')
           .copy(icon);
@@ -348,14 +345,13 @@ Future<Directory> unpack(File archive, Directory target) async {
   ];
   if (folders.length != 1) {
     await work.delete(recursive: true);
-    throw const UpdateException('L’archive reçue est illisible.');
+    throw UpdateException(tr.errorUpdateArchive);
   }
   // Remonte d'un niveau : le dossier parent sera supprimé à la fin.
   return folders.single.rename('${work.path}/bundle');
 }
 
-String _name(FileSystemEntity entry) =>
-    entry.path.split(RegExp(r'[/\\]')).last;
+String _name(FileSystemEntity entry) => entry.path.split(RegExp(r'[/\\]')).last;
 
 /// Remplace les fichiers de [target] par ceux de [staged]. En cas d'échec,
 /// les anciens sont remis en place. Les autres fichiers ne sont pas touchés.

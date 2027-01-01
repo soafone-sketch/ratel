@@ -11,6 +11,8 @@ import 'package:path_provider/path_provider.dart';
 import 'app_state.dart';
 import 'audio_handler.dart';
 import 'gamepad.dart';
+import 'l10n.dart';
+import 'l10n/app_localizations.dart';
 import 'pcm_tap.dart';
 import 'player_service.dart';
 import 'shell.dart';
@@ -21,6 +23,7 @@ Future<void> main() async {
   MediaKit.ensureInitialized();
   final directory = await getApplicationSupportDirectory();
   if (isDesktop) await importOldSettings(directory);
+  applyLanguage('', WidgetsBinding.instance.platformDispatcher.locales);
   final state = AppState(directory);
   final player = PlayerService()..guide = state.guide;
   await state.init();
@@ -87,20 +90,27 @@ class _RatelAppState extends State<RatelApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.state.appearance,
-      builder: (context, appearance, home) => MaterialApp(
-        title: 'RATEL',
-        debugShowCheckedModeBanner: false,
-        theme: appearance.theme.data(Brightness.light),
-        darkTheme: appearance.theme.data(Brightness.dark),
-        themeMode: appearance.theme.hasLight ? appearance.mode : ThemeMode.dark,
-        home: home,
-      ),
-      child: Shell(
-        state: widget.state,
-        player: widget.player,
-        updater: widget.updater,
+    return LanguageBuilder(
+      language: widget.state.language,
+      builder: (context, locale) => ValueListenableBuilder(
+        valueListenable: widget.state.appearance,
+        builder: (context, appearance, home) => MaterialApp(
+          title: 'RATEL',
+          debugShowCheckedModeBanner: false,
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: appearance.theme.data(Brightness.light),
+          darkTheme: appearance.theme.data(Brightness.dark),
+          themeMode:
+              appearance.theme.hasLight ? appearance.mode : ThemeMode.dark,
+          home: home,
+        ),
+        child: Shell(
+          state: widget.state,
+          player: widget.player,
+          updater: widget.updater,
+        ),
       ),
     );
   }

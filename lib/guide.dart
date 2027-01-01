@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'l10n.dart';
 import 'models.dart';
 import 'xmltv.dart';
 import 'xtream.dart';
@@ -139,7 +140,7 @@ class Guide extends ChangeNotifier {
     final request = _request;
     final urls = guideUrls(source, playlist);
     if (urls.isEmpty) {
-      error = 'Cette source n’indique pas de guide des programmes.';
+      error = tr.errorNoGuide;
       notifyListeners();
       return;
     }
@@ -197,9 +198,7 @@ class Guide extends ChangeNotifier {
     }
     // Le serveur Xtream sera interrogé chaîne par chaîne.
     if (source.type != SourceType.xtream) {
-      error = files.isEmpty
-          ? 'Guide des programmes indisponible pour le moment.'
-          : 'Le guide reçu ne concerne aucune de vos chaînes.';
+      error = files.isEmpty ? tr.errorGuideUnavailable : tr.errorGuideUnmatched;
     }
     _asked.clear();
     _found.clear();
@@ -212,7 +211,7 @@ class Guide extends ChangeNotifier {
     final response =
         await _client.send(request).timeout(const Duration(seconds: 90));
     if (response.statusCode != 200) {
-      throw SourceException('Le serveur a répondu ${response.statusCode}');
+      throw SourceException(tr.errorStatus(response.statusCode));
     }
     final output = file.openWrite();
     try {

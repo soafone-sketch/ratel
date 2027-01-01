@@ -1,0 +1,584 @@
+{
+  "@@locale": "fr",
+  "languageName": "Français",
+  "@languageName": {
+    "description": "Name of this language, written in this language."
+  },
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "confirm": "Valider",
+  "@confirm": {
+    "description": "Validates a name typed by the user."
+  },
+  "retry": "Réessayer",
+  "add": "Ajouter",
+  "delete": "Supprimer",
+  "rename": "Renommer",
+  "refresh": "Actualiser",
+  "search": "Rechercher",
+  "@search": {
+    "description": "Hint of the search fields."
+  },
+  "clearSearch": "Effacer",
+  "@clearSearch": {
+    "description": "Empties the search field."
+  },
+  "settings": "Réglages",
+  "home": "Accueil",
+  "favorite": "Favori",
+  "favorites": "Favoris",
+  "addToFavorites": "Ajouter aux favoris",
+  "removeFromFavorites": "Retirer des favoris",
+  "loading": "Chargement…",
+  "noResults": "Aucun résultat",
+  "nothingToShow": "Rien à afficher",
+  "automatic": "Automatique",
+  "play": "Lire",
+  "pause": "Pause",
+  "stop": "Arrêter",
+  "previous": "Précédent",
+  "@previous": {
+    "description": "Previous track or channel."
+  },
+  "next": "Suivant",
+  "@next": {
+    "description": "Next track or channel."
+  },
+  "mute": "Couper le son",
+  "unmute": "Rétablir le son",
+  "inThisList": "Dans cette liste",
+  "@inThisList": {
+    "description": "Title of the list from which the current video was started."
+  },
+  "goToLetter": "Aller à {letter}",
+  "@goToLetter": {
+    "description": "Read by screen readers. Alphabet beside a library.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "jellyfinSubtitle": "Films, séries et musique",
+  "navidromeSubtitle": "Votre musique",
+  "xtreamSubtitle": "TV et playlists M3U",
+  "notConnected": "À connecter",
+  "@notConnected": {
+    "description": "On the home screen, for a service without an account."
+  },
+  "connectedAs": "Connecté : {name}",
+  "@connectedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signIn": "Se connecter",
+  "signingIn": "Connexion…",
+  "signOut": "Se déconnecter",
+  "signOutQuestion": "Se déconnecter de ce serveur ?",
+  "serverAddress": "Adresse du serveur",
+  "serverAddressHelp": "Sans http:// ni https://, https est essayé en premier.",
+  "username": "Utilisateur",
+  "password": "Mot de passe",
+  "missingAddressOrUser": "Indiquez l’adresse et l’utilisateur.",
+  "errorUnreadableSettings": "Réglages illisibles : ajoutez à nouveau votre source.",
+  "errorStatus": "Le serveur a répondu {code}",
+  "@errorStatus": {
+    "description": "code is an HTTP status such as 404.",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "errorTimeout": "Le serveur ne répond pas.",
+  "errorConnection": "Connexion impossible. Vérifiez l’adresse et le réseau.",
+  "errorServerNotFound": "Serveur introuvable. Vérifiez l’adresse et le port.",
+  "errorServerAddress": "Adresse du serveur invalide",
+  "errorUnreadableReply": "Réponse du serveur illisible",
+  "errorCredentials": "Utilisateur ou mot de passe refusé",
+  "errorXtreamCredentials": "Identifiants Xtream refusés",
+  "errorXtreamEmpty": "Ce compte ne contient aucune chaîne",
+  "errorSessionExpired": "Session expirée : déconnectez-vous puis reconnectez-vous.",
+  "errorNotAllowed": "Votre compte n’a pas le droit de faire cette modification",
+  "errorNotFound": "Élément introuvable sur le serveur",
+  "errorNavidrome": "Navidrome a refusé la demande (code {code})",
+  "@errorNavidrome": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "sources": "Sources",
+  "@sources": {
+    "description": "IPTV accounts and playlists."
+  },
+  "addSource": "Ajouter une source",
+  "deleteSourceQuestion": "Supprimer « {name} » ?",
+  "@deleteSourceQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adding": "Ajout…",
+  "sourceUrl": "Adresse M3U",
+  "sourceFile": "Fichier M3U",
+  "optionalName": "Nom (facultatif)",
+  "chooseFile": "Choisir un fichier M3U ou XSPF",
+  "playlistAddress": "Adresse de la playlist",
+  "xtreamServer": "Serveur (http://exemple.com:8080)",
+  "@xtreamServer": {
+    "description": "Keep the address as it is."
+  },
+  "fillAllFields": "Remplissez tous les champs.",
+  "errorRefreshFile": "Pour mettre à jour un fichier, ajoutez-le à nouveau.",
+  "errorIptvSource": "Source IPTV invalide",
+  "errorPlaylistAddress": "Adresse de playlist invalide",
+  "errorPlaylist": "Playlist M3U ou XSPF invalide",
+  "errorNoChannel": "Aucune chaîne trouvée",
+  "iptvTitle": "Xtream et playlists",
+  "@iptvTitle": {
+    "description": "Title when no source is open."
+  },
+  "connectSource": "Connectez un compte Xtream ou une playlist M3U.",
+  "live": "Direct",
+  "@live": {
+    "description": "Live TV channels."
+  },
+  "movies": "Films",
+  "shows": "Séries",
+  "@shows": {
+    "description": "TV series."
+  },
+  "allGroups": "Tous les groupes",
+  "@allGroups": {
+    "description": "Groups of channels."
+  },
+  "noGroup": "Sans groupe",
+  "chooseChannel": "Choisissez une chaîne.",
+  "noEpisode": "Aucun épisode",
+  "enlarge": "Agrandir",
+  "@enlarge": {
+    "description": "Opens the video in its own page."
+  },
+  "otherChannels": "Autres chaînes de la catégorie (L)",
+  "@otherChannels": {
+    "description": "L is the keyboard shortcut."
+  },
+  "audio": "Audio",
+  "subtitles": "Sous-titres",
+  "audioAndSubtitles": "Audio et sous-titres",
+  "trackNone": "Aucun",
+  "@trackNone": {
+    "description": "No audio or no subtitle track."
+  },
+  "trackNumber": "Piste {id}",
+  "@trackNumber": {
+    "description": "Audio or subtitle track without a name.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPlayback": "Lecture impossible : flux indisponible ou format non géré.",
+  "guide": "Programme",
+  "@guide": {
+    "description": "TV guide: button and page title."
+  },
+  "refreshGuide": "Actualiser le guide",
+  "today": "Aujourd’hui",
+  "tomorrow": "Demain",
+  "now": "Maintenant",
+  "@now": {
+    "description": "Goes back to the current time in the guide."
+  },
+  "earlier": "Plus tôt",
+  "@earlier": {
+    "description": "Scrolls the guide."
+  },
+  "later": "Plus tard",
+  "@later": {
+    "description": "Scrolls the guide."
+  },
+  "openChannel": "Ouvrir la chaîne",
+  "allChannels": "Toutes les chaînes",
+  "unknownProgramme": "Programme inconnu",
+  "downloadingGuide": "Téléchargement du guide : cela peut prendre une minute.",
+  "noFavoriteChannel": "Aucune chaîne en favori. Touchez l’étoile d’une chaîne pour la voir ici.",
+  "noLiveChannel": "Aucune chaîne en direct.",
+  "errorNoGuide": "Cette source n’indique pas de guide des programmes.",
+  "errorGuideUnavailable": "Guide des programmes indisponible pour le moment.",
+  "errorGuideUnmatched": "Le guide reçu ne concerne aucune de vos chaînes.",
+  "libraries": "Bibliothèques",
+  "continueWatching": "Reprendre",
+  "@continueWatching": {
+    "description": "Row of items already started."
+  },
+  "nextUp": "À suivre",
+  "@nextUp": {
+    "description": "Row with the next episodes."
+  },
+  "resume": "Reprendre",
+  "@resume": {
+    "description": "Button on an item already started."
+  },
+  "allTypes": "Tous les types",
+  "allGenres": "Tous les genres",
+  "allYears": "Toutes les années",
+  "decade": "Années {year}",
+  "@decade": {
+    "description": "year is the first year of the decade, such as 1990.",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "watchedAndUnwatched": "Vus et non vus",
+  "unwatched": "Non vus",
+  "inProgress": "En cours",
+  "@inProgress": {
+    "description": "Items already started."
+  },
+  "watched": "Déjà vus",
+  "episodes": "Épisodes",
+  "albums": "Albums",
+  "songs": "Titres",
+  "sortedBy": "Trier : {order}",
+  "@sortedBy": {
+    "description": "order is one of the sort orders below, such as Top rated.",
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "sortTitle": "Titre",
+  "sortAdded": "Ajoutés récemment",
+  "sortReleased": "Sortis récemment",
+  "sortRating": "Mieux notés",
+  "clearFilters": "Effacer les filtres",
+  "recent": "Récents",
+  "@recent": {
+    "description": "Recently added albums."
+  },
+  "artists": "Artistes",
+  "playlists": "Playlists",
+  "songCount": "{count, plural, =0{Aucun titre} one{{count} titre} other{{count} titres}}",
+  "@songCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playAll": "Tout lire",
+  "shuffle": "Aléatoire",
+  "moreActions": "Plus d’actions",
+  "newPlaylist": "Nouvelle playlist",
+  "addToPlaylist": "Ajouter à une playlist",
+  "removeFromPlaylist": "Retirer de cette playlist",
+  "songRemoved": "Titre retiré",
+  "renamePlaylist": "Renommer la playlist",
+  "deletePlaylist": "Supprimer la playlist",
+  "deletePlaylistDetails": "La playlist sera supprimée du serveur. Les titres restent dans votre bibliothèque.",
+  "playlistDeleted": "Playlist supprimée",
+  "playlistCreated": "Playlist « {name} » créée",
+  "@playlistCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToPlaylist": "Ajouté à « {name} »",
+  "@addedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistEmpty": "Playlist vide. Ajoutez des titres depuis un album ou une recherche.",
+  "noSongs": "Aucun titre",
+  "name": "Nom",
+  "@name": {
+    "description": "Name of a playlist."
+  },
+  "errorPlaylistChanged": "La playlist a changé : actualisez avant de réessayer.",
+  "nowPlaying": "Lecture en cours",
+  "nothingPlaying": "Aucune lecture",
+  "showCover": "Afficher la pochette",
+  "visualizer": "Visualiseur",
+  "visualizerFullScreen": "Visualiseur en plein écran",
+  "visualizerNextStyle": "Visualiseur, changer de style",
+  "@visualizerNextStyle": {
+    "description": "Read by screen readers."
+  },
+  "analysingSong": "Analyse du titre…",
+  "visualizerTooLong": "Indisponible au-delà de 30 minutes",
+  "visualizerUnavailable": "Visualiseur indisponible pour ce titre",
+  "musicChannel": "Lecture de musique",
+  "@musicChannel": {
+    "description": "Name of the Android notification channel."
+  },
+  "equalizer": "Égaliseur",
+  "closeEqualizer": "Fermer l’égaliseur",
+  "presetFlat": "Plat",
+  "@presetFlat": {
+    "description": "Equalizer preset."
+  },
+  "presetBass": "Basses",
+  "@presetBass": {
+    "description": "Equalizer preset."
+  },
+  "presetVoice": "Voix",
+  "@presetVoice": {
+    "description": "Equalizer preset."
+  },
+  "presetRock": "Rock",
+  "@presetRock": {
+    "description": "Equalizer preset."
+  },
+  "presetPop": "Pop",
+  "@presetPop": {
+    "description": "Equalizer preset."
+  },
+  "presetElectro": "Électro",
+  "@presetElectro": {
+    "description": "Equalizer preset."
+  },
+  "presetJazz": "Jazz",
+  "@presetJazz": {
+    "description": "Equalizer preset."
+  },
+  "presetClassical": "Classique",
+  "@presetClassical": {
+    "description": "Equalizer preset."
+  },
+  "presetTreble": "Aigus",
+  "@presetTreble": {
+    "description": "Equalizer preset."
+  },
+  "decibels": "{gain} décibels",
+  "@decibels": {
+    "description": "Read by screen readers.",
+    "placeholders": {
+      "gain": {
+        "type": "Object"
+      }
+    }
+  },
+  "hertz": "{frequency} hertz",
+  "@hertz": {
+    "description": "Read by screen readers.",
+    "placeholders": {
+      "frequency": {
+        "type": "int"
+      }
+    }
+  },
+  "appearance": "Apparence",
+  "themeDark": "Sombre",
+  "themeLight": "Clair",
+  "themeAlwaysDark": "Le thème {name} est toujours sombre.",
+  "@themeAlwaysDark": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "Langue",
+  "systemLanguage": "Langue de l’appareil",
+  "@systemLanguage": {
+    "description": "Follows the language of the device."
+  },
+  "updates": "Mises à jour",
+  "installedVersion": "Version installée : {version}. Vos comptes, serveurs et favoris sont conservés à chaque mise à jour.",
+  "@installedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAtStartup": "Vérifier au démarrage",
+  "checkNow": "Vérifier maintenant",
+  "checking": "Vérification…",
+  "upToDate": "RATEL est à jour.",
+  "updateAvailable": "RATEL {version} est disponible",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Mettre à jour",
+  "updateLater": "Plus tard",
+  "@updateLater": {
+    "description": "Hides the announcement of a new version."
+  },
+  "whatsNew": "Nouveautés",
+  "noReleaseNotes": "Pas de description pour cette version.",
+  "downloadingUpdate": "Téléchargement de RATEL {version} : {percent} %",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "installingAndroid": "Confirmez l’installation. RATEL se fermera : rouvrez-le ensuite.",
+  "installingDesktop": "Installation : RATEL va redémarrer.",
+  "errorGitHub": "GitHub a répondu {code}.",
+  "@errorGitHub": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "errorUpdateCheck": "Vérification impossible. Réessayez plus tard.",
+  "errorUpdateDisk": "RATEL ne peut pas écrire dans son dossier ou le disque est plein. Vous pouvez télécharger la version sur {site}",
+  "@errorUpdateDisk": {
+    "description": "site is a web address.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUpdate": "Mise à jour impossible. Réessayez plus tard.",
+  "errorUpdateDownload": "Le téléchargement a échoué ({code}).",
+  "@errorUpdateDownload": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "errorUpdateDamaged": "Le fichier reçu est abîmé : rien n’a été installé. Réessayez.",
+  "errorUpdateCancelled": "Installation annulée.",
+  "errorUpdateRefused": "Android a refusé la mise à jour. {details}",
+  "@errorUpdateRefused": {
+    "description": "details comes from Android and may be empty.",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUpdateArchive": "L’archive reçue est illisible.",
+  "gamepad": "Manette",
+  "buttonMapping": "Attribution des boutons",
+  "buttonsChanged": "{count, plural, =0{Configuration d’origine} one{{count} bouton modifié} other{{count} boutons modifiés}}",
+  "@buttonsChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mappingHelp": "Choisissez un bouton pour changer son action. Les noms sont ceux d’une manette Xbox, suivis de ceux d’une PlayStation.",
+  "detectButton": "Détecter un bouton",
+  "restoreDefaults": "Rétablir l’origine",
+  "missingCommands": "Plus aucun bouton pour : {commands}. Il faudra la souris ou le clavier.",
+  "@missingCommands": {
+    "description": "commands is a list of actions, such as Confirm, Back.",
+    "placeholders": {
+      "commands": {
+        "type": "String"
+      }
+    }
+  },
+  "noAction": "Aucune action",
+  "defaultAction": "Action d’origine",
+  "pressButton": "Appuyez sur un bouton",
+  "pressButtonDetails": "Appuyez sur le bouton de la manette à modifier.\nFermeture dans {seconds} s.",
+  "@pressButtonDetails": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "padButtons": "Boutons",
+  "padDpad": "Croix directionnelle",
+  "padLeftStick": "Stick gauche",
+  "padRightStick": "Stick droit",
+  "padLeftStickClick": "Clic stick gauche",
+  "padRightStickClick": "Clic stick droit",
+  "padView": "Affichage",
+  "@padView": {
+    "description": "Xbox button also called Back or Select."
+  },
+  "padMenu": "Menu",
+  "@padMenu": {
+    "description": "Xbox button also called Start."
+  },
+  "padTouchpad": "Pavé tactile",
+  "padCross": "Croix",
+  "@padCross": {
+    "description": "PlayStation button."
+  },
+  "padCircle": "Rond",
+  "@padCircle": {
+    "description": "PlayStation button."
+  },
+  "padSquare": "Carré",
+  "@padSquare": {
+    "description": "PlayStation button."
+  },
+  "padTriangle": "Triangle",
+  "@padTriangle": {
+    "description": "PlayStation button."
+  },
+  "up": "Haut",
+  "@up": {
+    "description": "Direction of a stick."
+  },
+  "down": "Bas",
+  "@down": {
+    "description": "Direction of a stick."
+  },
+  "left": "Gauche",
+  "@left": {
+    "description": "Direction of a stick."
+  },
+  "right": "Droite",
+  "@right": {
+    "description": "Direction of a stick."
+  },
+  "commandUp": "Aller en haut",
+  "commandDown": "Aller en bas",
+  "commandLeft": "Aller à gauche",
+  "commandRight": "Aller à droite",
+  "commandActivate": "Valider",
+  "@commandActivate": {
+    "description": "Presses the selected item."
+  },
+  "commandBack": "Revenir",
+  "commandPreviousService": "Service précédent",
+  "@commandPreviousService": {
+    "description": "Services are Jellyfin, Navidrome and Xtream."
+  },
+  "commandNextService": "Service suivant",
+  "commandPreviousTrack": "Titre ou chaîne précédent",
+  "commandNextTrack": "Titre ou chaîne suivant",
+  "commandPlayPause": "Lecture / pause",
+  "commandVolumeUp": "Monter le volume",
+  "commandVolumeDown": "Baisser le volume",
+  "commandSeekBack": "Reculer de 10 secondes",
+  "commandSeekForward": "Avancer de 10 secondes"
+}
