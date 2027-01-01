@@ -1,5 +1,17 @@
 # Versions
 
+## 0.11.1
+
+- Linux : la vidéo est de nouveau affichée par la carte graphique. Elle passait
+  par le processeur, d'où des saccades
+- TV : moins de coupures répétées quand le réseau est irrégulier
+
+*English:*
+
+- Linux: video is displayed by the graphics card again. It went through the
+  processor, which made it stutter
+- TV: fewer repeated interruptions on an uneven network
+
 ## 0.11.0
 
 - Sept langues : français, anglais, allemand, arabe, chinois simplifié, espagnol

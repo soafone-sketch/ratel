@@ -142,6 +142,8 @@ RATEL appears in the applications menu. To try it without installing, run `./rat
 
 Chinese and Arabic need fonts for these scripts, such as Noto.
 
+**Stuttering video?** The graphics card must be able to decode video. Install `vainfo` (`sudo apt install vainfo`) and run it: lines with `VAProfileH264` and `VAProfileHEVC` should appear. If not, the driver is missing: `intel-media-va-driver` or `i965-va-driver` for Intel, `mesa-va-drivers` for AMD, the proprietary driver for NVIDIA.
+
 ## Updates
 
 RATEL looks for a new version at each startup and announces it at the bottom of the screen. **Update** downloads it from GitHub, checks the file and installs it.

@@ -1,0 +1,65 @@
+--- a/linux/texture_gl.cc
++++ b/linux/texture_gl.cc
+@@ -240,9 +240,11 @@
+     // Render mpv frame to mpv's texture
+     mpv_opengl_fbo fbo{(gint32)self->fbo, required_width, required_height, 0};
+     int flip_y = 0;
++    int block_for_target_time = 0;
+     mpv_render_param params[] = {
+         {MPV_RENDER_PARAM_OPENGL_FBO, &fbo},
+         {MPV_RENDER_PARAM_FLIP_Y, &flip_y},
++        {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &block_for_target_time},
+         {MPV_RENDER_PARAM_INVALID, NULL},
+     };
+     mpv_render_context_render(render_context, params);
+--- a/linux/video_output.cc
++++ b/linux/video_output.cc
+@@ -146,7 +146,28 @@
+     EGLSurface flutter_draw_surface = eglGetCurrentSurface(EGL_DRAW);
+     EGLSurface flutter_read_surface = eglGetCurrentSurface(EGL_READ);
+     
+-    if (flutter_display != EGL_NO_DISPLAY && flutter_context != EGL_NO_CONTEXT) {
++    // Flutter 3.4x+ renders on its own thread: no EGL context is current here,
++    // and GTK may hold a GLX one. Get the same display from GDK instead.
++    gboolean flutter_current =
++        flutter_display != EGL_NO_DISPLAY && flutter_context != EGL_NO_CONTEXT;
++    if (!flutter_current) {
++      GdkDisplay* gdk_display = gdk_display_get_default();
++      gdk_gl_context_clear_current();
++      if (GDK_IS_WAYLAND_DISPLAY(gdk_display)) {
++        flutter_display = eglGetPlatformDisplayEXT(
++            EGL_PLATFORM_WAYLAND_EXT,
++            gdk_wayland_display_get_wl_display(gdk_display), NULL);
++      } else if (GDK_IS_X11_DISPLAY(gdk_display)) {
++        flutter_display = eglGetPlatformDisplayEXT(
++            EGL_PLATFORM_X11_EXT, gdk_x11_display_get_xdisplay(gdk_display),
++            NULL);
++      }
++      if (flutter_display != EGL_NO_DISPLAY) {
++        eglInitialize(flutter_display, NULL, NULL);
++      }
++    }
++
++    if (flutter_display != EGL_NO_DISPLAY) {
+       self->egl_display = flutter_display;
+       
+       // Bind OpenGL ES API (Flutter uses OpenGL ES on Linux)
+@@ -156,7 +177,17 @@
+       EGLConfig config = NULL;
+       EGLint config_id = 0;
+       
+-      if (eglQueryContext(self->egl_display, flutter_context, EGL_CONFIG_ID, &config_id)) {
++      if (!flutter_current) {
++        // Same attributes as Flutter's FlOpenGLManager.
++        EGLint num_configs = 0;
++        EGLint config_attribs[] = {EGL_RED_SIZE,   8, EGL_GREEN_SIZE,   8,
++                                   EGL_BLUE_SIZE,  8, EGL_ALPHA_SIZE,   8,
++                                   EGL_DEPTH_SIZE, 8, EGL_STENCIL_SIZE, 8,
++                                   EGL_NONE};
++        if (!eglChooseConfig(self->egl_display, config_attribs, &config, 1, &num_configs) || num_configs == 0) {
++          config = NULL;
++        }
++      } else if (eglQueryContext(self->egl_display, flutter_context, EGL_CONFIG_ID, &config_id)) {
+         g_print("media_kit: VideoOutput: Flutter's EGL config ID: %d\n", config_id);
+         
+         // Get Flutter's exact config
