@@ -283,11 +283,13 @@ class _VisualizerPageState extends State<VisualizerPage> {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    widget.player.visualizerFullScreen = true;
   }
 
   @override
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    widget.player.visualizerFullScreen = false;
     super.dispose();
   }
 

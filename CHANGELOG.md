@@ -1,5 +1,16 @@
 # Versions
 
+## 0.11.3
+
+- Linux : l'écran ne s'éteint plus et l'économiseur ne se lance plus pendant une
+  vidéo, ni avec le visualiseur en plein écran. En pause, rien ne change
+
+*English:*
+
+- Linux: the screen no longer turns off and the screensaver no longer starts
+  during a video, or with the full-screen visualizer. Nothing changes when
+  paused
+
 ## 0.11.2
 
 - TV : cinq secondes d'avance avant de lancer une chaîne, pour éviter les
