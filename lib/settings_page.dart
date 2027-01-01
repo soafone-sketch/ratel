@@ -4,6 +4,8 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'gamepad.dart';
+import 'gamepad_page.dart';
 import 'themes.dart';
 import 'update_widgets.dart';
 import 'updater.dart';
@@ -86,6 +88,12 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 28),
+                    // Sur Android, le système gère lui-même la manette.
+                    if (isDesktop) ...[
+                      const _Heading('Manette'),
+                      _GamepadTile(state: state),
+                      const SizedBox(height: 28),
+                    ],
                     const _Heading('Mises à jour'),
                     UpdateSettings(state: state, updater: updater),
                   ],
@@ -94,6 +102,34 @@ class SettingsPage extends StatelessWidget {
             ),
             UpdateBar(updater: updater),
           ]),
+        ),
+      );
+}
+
+class _GamepadTile extends StatelessWidget {
+  const _GamepadTile({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: state.gamepad,
+        builder: (context, _) => Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            leading: const Icon(Icons.sports_esports_outlined),
+            title: const Text('Attribution des boutons'),
+            subtitle: Text(switch (state.gamepad.changed) {
+              0 => 'Configuration d’origine',
+              1 => '1 bouton modifié',
+              final n => '$n boutons modifiés',
+            }),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => GamepadPage(mapping: state.gamepad),
+            )),
+          ),
         ),
       );
 }

@@ -294,6 +294,7 @@ class _ShellState extends State<Shell> {
       goHome: () => _select(null),
       wide: wide,
       child: GamepadNavigator(
+      mapping: state.gamepad,
       onCommand: _onPad,
       child: PopScope(
       canPop: false,

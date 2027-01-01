@@ -1,5 +1,10 @@
 # Versions
 
+## 0.10.0
+
+- Manette (Windows et Linux) : action de chaque bouton modifiable dans les
+  réglages, avec détection du bouton par un simple appui
+
 ## 0.9.0
 
 - TV : écran Programme, avec ce qui passe maintenant et les 24 heures suivantes

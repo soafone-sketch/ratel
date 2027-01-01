@@ -10,6 +10,8 @@ import 'package:gamepads/gamepads.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ratel/gamepad.dart';
+import 'package:ratel/gamepad_mapping.dart';
+import 'package:ratel/gamepad_page.dart';
 import 'package:ratel/models.dart';
 import 'package:ratel/navidrome.dart';
 import 'package:ratel/xtream.dart';
@@ -216,5 +218,97 @@ void main() {
     expect(count, greaterThanOrEqualTo(3));
     await tester.pump(const Duration(seconds: 1));
     expect(commands.length, count);
+  });
+
+  testWidgets('Manette : bouton détecté, modifié puis rétabli',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final events = StreamController<NormalizedGamepadEvent>();
+    addTearDown(events.close);
+    final mapping = PadMapping();
+    final commands = <PadCommand>[];
+    await tester.pumpWidget(MaterialApp(
+      builder: (_, child) => GamepadNavigator(
+        mapping: mapping,
+        events: events.stream,
+        onCommand: commands.add,
+        child: child!,
+      ),
+      home: GamepadPage(mapping: mapping),
+    ));
+    await tester.pumpAndSettle();
+
+    Future<void> send(List<NormalizedGamepadEvent> list) async {
+      list.forEach(events.add);
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(GamepadButton button) =>
+        send([_event(1, button: button), _event(0, button: button)]);
+
+    // Entièrement à la manette : A ouvre la détection, puis B est le bouton
+    // à modifier et ne ferme pas la fenêtre.
+    await tap(GamepadButton.a);
+    expect(find.text('Appuyez sur un bouton'), findsOneWidget);
+    await tap(GamepadButton.b);
+    expect(find.text('Appuyez sur un bouton'), findsNothing);
+    expect(find.text('Action d’origine'), findsOneWidget);
+    expect(commands, isEmpty);
+    await tester.ensureVisible(find.text('Accueil').last);
+    await tester.pump();
+    await tester.tap(find.text('Accueil').last);
+    await tester.pumpAndSettle();
+    expect(mapping[PadInput.b], PadCommand.home);
+    expect(find.textContaining('Plus aucun bouton pour : Revenir'),
+        findsOneWidget);
+    await tap(GamepadButton.b);
+    expect(commands, [PadCommand.home]);
+
+    // Un bouton sans action ne fait rien.
+    mapping.set(PadInput.y, null);
+    await tap(GamepadButton.y);
+    expect(commands, [PadCommand.home]);
+
+    // Une gâchette compte une fois, même signalée de deux façons.
+    await send([
+      _event(0.9, axis: GamepadAxis.leftTrigger),
+      _event(1, button: GamepadButton.leftTrigger),
+      _event(0, button: GamepadButton.leftTrigger),
+      _event(0.5, axis: GamepadAxis.leftTrigger),
+      _event(0, axis: GamepadAxis.leftTrigger),
+    ]);
+    expect(commands, [PadCommand.home, PadCommand.previousTrack]);
+
+    // Conservé d'un démarrage à l'autre, y compris « aucune action ».
+    final copy = PadMapping()
+      ..restore({
+        ...jsonDecode(jsonEncode(mapping.toJson())) as Map<String, dynamic>,
+        'inconnu': 'back',
+        'x': 'inconnue',
+      });
+    expect(copy[PadInput.b], PadCommand.home);
+    expect(copy[PadInput.y], isNull);
+    expect(copy[PadInput.x], PadCommand.playPause);
+    expect(copy.changed, 2);
+
+    await tester.tap(find.text('Rétablir l’origine'));
+    await tester.pumpAndSettle();
+    expect(mapping.changed, 0);
+    expect(mapping[PadInput.b], PadCommand.back);
+
+    // Sans appui, la détection se referme seule.
+    await tester.tap(find.text('Détecter un bouton'));
+    await tester.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 11; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Appuyez sur un bouton'), findsNothing);
+    expect(mapping.capture, isNull);
+    expect(tester.takeException(), isNull);
   });
 }
