@@ -159,6 +159,10 @@ Comptes, serveurs, favoris et réglages sont conservés. La vérification au dé
 | Clic du stick gauche | Égaliseur |
 | Affichage | Accueil |
 
+Ces actions se changent dans **Réglages > Attribution des boutons** : choisissez un bouton dans la liste, ou laissez RATEL le détecter en appuyant dessus.
+
+![Page d'attribution des boutons de la manette](docs/captures/manette.jpg)
+
 La saisie de texte demande un clavier.
 
 ## Vos données

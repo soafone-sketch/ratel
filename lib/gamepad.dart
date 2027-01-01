@@ -7,28 +7,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:gamepads/gamepads.dart';
 
-final bool isDesktop = Platform.isWindows || Platform.isLinux;
+import 'gamepad_mapping.dart';
 
-enum PadCommand {
-  up,
-  down,
-  left,
-  right,
-  activate,
-  back,
-  home,
-  previousService,
-  nextService,
-  previousTrack,
-  nextTrack,
-  playPause,
-  favorite,
-  volumeUp,
-  volumeDown,
-  seekBack,
-  seekForward,
-  equalizer,
-}
+export 'gamepad_mapping.dart' show PadCommand;
+
+final bool isDesktop = Platform.isWindows || Platform.isLinux;
 
 /// Permet à une partie de l'écran de traiter une commande avant les autres.
 /// [onCommand] renvoie true si la commande est traitée.
@@ -50,11 +33,15 @@ class GamepadNavigator extends StatefulWidget {
     super.key,
     required this.onCommand,
     required this.child,
+    this.mapping,
     this.events,
   });
 
   final ValueChanged<PadCommand> onCommand;
   final Widget child;
+
+  /// Actions choisies par l'utilisateur. null : celles d'origine.
+  final PadMapping? mapping;
 
   /// Remplace la vraie manette dans les tests.
   final Stream<NormalizedGamepadEvent>? events;
@@ -65,44 +52,47 @@ class GamepadNavigator extends StatefulWidget {
 
 class _GamepadNavigatorState extends State<GamepadNavigator> {
   static const _buttons = {
-    GamepadButton.dpadUp: PadCommand.up,
-    GamepadButton.dpadDown: PadCommand.down,
-    GamepadButton.dpadLeft: PadCommand.left,
-    GamepadButton.dpadRight: PadCommand.right,
-    GamepadButton.a: PadCommand.activate,
-    GamepadButton.b: PadCommand.back,
-    GamepadButton.x: PadCommand.playPause,
-    GamepadButton.y: PadCommand.favorite,
-    GamepadButton.leftBumper: PadCommand.previousService,
-    GamepadButton.rightBumper: PadCommand.nextService,
-    GamepadButton.start: PadCommand.playPause,
-    GamepadButton.back: PadCommand.home,
-    GamepadButton.leftStick: PadCommand.equalizer,
+    GamepadButton.a: PadInput.a,
+    GamepadButton.b: PadInput.b,
+    GamepadButton.x: PadInput.x,
+    GamepadButton.y: PadInput.y,
+    GamepadButton.leftBumper: PadInput.leftBumper,
+    GamepadButton.rightBumper: PadInput.rightBumper,
+    GamepadButton.leftTrigger: PadInput.leftTrigger,
+    GamepadButton.rightTrigger: PadInput.rightTrigger,
+    GamepadButton.back: PadInput.back,
+    GamepadButton.start: PadInput.start,
+    GamepadButton.home: PadInput.home,
+    GamepadButton.leftStick: PadInput.leftStick,
+    GamepadButton.rightStick: PadInput.rightStick,
+    GamepadButton.touchpad: PadInput.touchpad,
+    GamepadButton.dpadUp: PadInput.dpadUp,
+    GamepadButton.dpadDown: PadInput.dpadDown,
+    GamepadButton.dpadLeft: PadInput.dpadLeft,
+    GamepadButton.dpadRight: PadInput.dpadRight,
   };
 
-  /// Commande pour une valeur négative, puis positive.
+  /// Sens négatif, puis positif.
   static const _axes = {
-    GamepadAxis.leftStickX: (PadCommand.left, PadCommand.right),
-    GamepadAxis.leftStickY: (PadCommand.down, PadCommand.up),
-    GamepadAxis.rightStickX: (PadCommand.seekBack, PadCommand.seekForward),
-    GamepadAxis.rightStickY: (PadCommand.volumeDown, PadCommand.volumeUp),
-    GamepadAxis.leftTrigger: (null, PadCommand.previousTrack),
-    GamepadAxis.rightTrigger: (null, PadCommand.nextTrack),
-  };
-
-  static const _repeated = {
-    PadCommand.up,
-    PadCommand.down,
-    PadCommand.left,
-    PadCommand.right,
-    PadCommand.volumeUp,
-    PadCommand.volumeDown,
-    PadCommand.seekBack,
-    PadCommand.seekForward,
+    GamepadAxis.leftStickX: (PadInput.leftStickLeft, PadInput.leftStickRight),
+    GamepadAxis.leftStickY: (PadInput.leftStickDown, PadInput.leftStickUp),
+    GamepadAxis.rightStickX: (
+      PadInput.rightStickLeft,
+      PadInput.rightStickRight,
+    ),
+    GamepadAxis.rightStickY: (PadInput.rightStickDown, PadInput.rightStickUp),
+    GamepadAxis.leftTrigger: (null, PadInput.leftTrigger),
+    GamepadAxis.rightTrigger: (null, PadInput.rightTrigger),
   };
 
   StreamSubscription<NormalizedGamepadEvent>? _subscription;
-  final _held = <Object, PadCommand>{};
+  final _standard = PadMapping();
+
+  /// Boutons enfoncés.
+  final _held = <PadInput>{};
+
+  /// Gâchettes qui donnent leur course : leur contact en double est ignoré.
+  final _analog = <PadInput>{};
   Timer? _repeat;
 
   @override
@@ -117,40 +107,53 @@ class _GamepadNavigatorState extends State<GamepadNavigator> {
   void dispose() {
     _subscription?.cancel();
     _repeat?.cancel();
+    _standard.dispose();
     super.dispose();
   }
 
   void _onEvent(NormalizedGamepadEvent event) {
-    final button = event.button;
-    final axis = event.axis;
+    final button = _buttons[event.button];
+    final axis = _axes[event.axis];
     if (button != null) {
-      _hold(button, event.value > 0.5 ? _buttons[button] : null);
+      if (!_analog.contains(button)) _press(button, event.value > 0.5);
     } else if (axis != null) {
-      final commands = _axes[axis];
-      if (commands == null) return;
+      final (negative, positive) = axis;
+      if (negative == null) _analog.add(positive);
       // Deux seuils : un stick tenu à la limite ne déclenche pas en boucle.
-      final threshold = _held.containsKey(axis) ? 0.35 : 0.6;
-      _hold(
-        axis,
-        event.value > threshold
-            ? commands.$2
-            : event.value < -threshold
-                ? commands.$1
-                : null,
-      );
+      bool pushed(PadInput? input, double value) =>
+          value > (_held.contains(input) ? 0.35 : 0.6);
+      final changes = [
+        if (negative != null) (negative, pushed(negative, -event.value)),
+        (positive, pushed(positive, event.value)),
+      ];
+      // Un sens est relâché avant que l'autre soit pris en compte.
+      for (final (input, pressed) in changes) {
+        if (!pressed) _press(input, false);
+      }
+      for (final (input, pressed) in changes) {
+        if (pressed) _press(input, true);
+      }
     }
   }
 
-  void _hold(Object input, PadCommand? command) {
-    if (_held[input] == command) return;
+  void _press(PadInput input, bool pressed) {
+    if (pressed == _held.contains(input)) return;
     _repeat?.cancel();
-    if (command == null) {
+    if (!pressed) {
       _held.remove(input);
       return;
     }
-    _held[input] = command;
+    _held.add(input);
+    final mapping = widget.mapping ?? _standard;
+    final capture = mapping.capture;
+    if (capture != null) {
+      if (_active) capture(input);
+      return;
+    }
+    final command = mapping[input];
+    if (command == null) return;
     _run(command);
-    if (_repeated.contains(command)) {
+    if (command.repeated) {
       _repeat = Timer(
         const Duration(milliseconds: 400),
         () => _repeat = Timer.periodic(
@@ -161,13 +164,15 @@ class _GamepadNavigatorState extends State<GamepadNavigator> {
     }
   }
 
-  void _run(PadCommand command) {
-    // Sous Linux, la manette est lue même quand une autre fenêtre est active.
+  /// Sous Linux, la manette est lue même quand une autre fenêtre est active.
+  bool get _active {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (!mounted ||
-        lifecycle != null && lifecycle != AppLifecycleState.resumed) {
-      return;
-    }
+    return mounted &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+  }
+
+  void _run(PadCommand command) {
+    if (!_active) return;
     // Affiche l'élément sélectionné, comme avec un clavier.
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTraditional;

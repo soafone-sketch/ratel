@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import 'package:http/http.dart' as http;
 
+import 'gamepad_mapping.dart';
 import 'guide.dart';
 import 'jellyfin.dart';
 import 'models.dart';
@@ -94,6 +95,9 @@ class AppState extends ChangeNotifier {
     _saveSoon();
   }
 
+  /// Boutons de la manette.
+  final gamepad = PadMapping();
+
   /// Réglages de l'égaliseur.
   Map<String, dynamic>? equalizer;
   Source? active;
@@ -122,6 +126,9 @@ class AppState extends ChangeNotifier {
         volume = (data['volume'] as num? ?? 100).toDouble();
         checkUpdates = data['checkUpdates'] as bool? ?? true;
         equalizer = data['equalizer'] as Map<String, dynamic>?;
+        if (data['gamepad'] case final Map<String, dynamic> buttons) {
+          gamepad.restore(buttons);
+        }
         appearance.value = (
           theme: AppTheme.values.asNameMap()[data['theme']] ?? AppTheme.ratel,
           mode: ThemeMode.values.asNameMap()[data['themeMode']] ??
@@ -137,6 +144,7 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       error = 'Réglages illisibles : ajoutez à nouveau votre source.';
     }
+    gamepad.addListener(_saveSoon);
     notifyListeners();
   }
 
@@ -240,6 +248,7 @@ class AppState extends ChangeNotifier {
         'volume': volume,
         'checkUpdates': checkUpdates,
         'equalizer': equalizer,
+        'gamepad': gamepad.toJson(),
         'theme': appearance.value.theme.name,
         'themeMode': appearance.value.mode.name,
         'active': active?.id,
