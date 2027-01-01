@@ -90,7 +90,7 @@ On a computer, the other channels of the category appear when the mouse moves to
 - Live TV, movies and shows, groups, search and favorites
 - TV guide: what is on now and the next 24 hours, for favorites, all channels or one group
 - Current programme under each channel name (XMLTV guide of the source, or Xtream guide)
-- Automatic restart when a live stream drops
+- Adjustable buffer against interruptions, and automatic reconnection when a live stream drops
 - Other channels of the category over the video: move the mouse to the right edge, or press L
 
 RATEL provides no channels and no content: it plays your own servers and playlists.

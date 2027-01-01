@@ -28,6 +28,9 @@ Future<void> main() async {
   final player = PlayerService()..guide = state.guide;
   await state.init();
   unawaited(PcmTap.cleanUp());
+  void setLiveBuffer() => player.liveBuffer = state.liveBuffer.value;
+  setLiveBuffer();
+  state.liveBuffer.addListener(setLiveBuffer);
   player.equalizer
     ..restore(state.equalizer)
     ..addListener(() => state.saveEqualizer(player.equalizer.toJson()));

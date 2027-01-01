@@ -1,5 +1,19 @@
 # Versions
 
+## 0.11.2
+
+- TV : cinq secondes d'avance avant de lancer une chaîne, pour éviter les
+  petites coupures. La durée se choisit dans les réglages, de 2 à 15 secondes
+- TV : quand le serveur ferme la connexion, RATEL se reconnecte sans interrompre
+  la lecture
+
+*English:*
+
+- TV: five seconds are loaded before a channel starts, to avoid short
+  interruptions. Choose from 2 to 15 seconds in the settings
+- TV: when the server closes the connection, RATEL reconnects without
+  interrupting playback
+
 ## 0.11.1
 
 - Linux : la vidéo est de nouveau affichée par la carte graphique. Elle passait

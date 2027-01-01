@@ -100,14 +100,18 @@ void main() {
     expect(tr.songCount(12), '12 titres');
   });
 
-  test('Langue retrouvée au redémarrage', () async {
+  test('Langue et réserve TV retrouvées au redémarrage', () async {
     await state.init();
     expect(state.language.value, '');
-    state.setLanguage('it');
+    expect(state.liveBuffer.value, 5);
+    state
+      ..setLanguage('it')
+      ..setLiveBuffer(10);
     await Future<void>.delayed(const Duration(milliseconds: 900));
     final next = AppState(directory);
     await next.init();
     expect(next.language.value, 'it');
+    expect(next.liveBuffer.value, 10);
   });
 
   testWidgets('Changement immédiat, sans quitter la page', (tester) async {
