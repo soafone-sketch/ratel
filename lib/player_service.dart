@@ -11,6 +11,7 @@ import 'equalizer.dart';
 import 'guide.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'screen_awake.dart';
 import 'xtream.dart';
 
 /// hover : ouvert par la souris, se referme quand elle s'en va.
@@ -46,7 +47,9 @@ class PlayerService extends ChangeNotifier {
   PlayerService() {
     controller = VideoController(player);
     equalizer.addListener(_scheduleEqualizer);
+    addListener(_keepAwake);
     _subscriptions = [
+      player.stream.playing.listen((_) => _keepAwake()),
       player.stream.error.listen((_) {
         error = tr.errorPlayback;
         notifyListeners();
@@ -292,8 +295,26 @@ class PlayerService extends ChangeNotifier {
     await player.stop();
   }
 
+  final _awake = ScreenAwake();
+  bool _watching = false;
+
+  /// Le visualiseur occupe l'écran : la musique se regarde aussi.
+  set visualizerFullScreen(bool value) {
+    _watching = value;
+    _keepAwake();
+  }
+
+  /// L'écran reste allumé tant qu'on regarde. En pause ou pour de la musique
+  /// seule, il s'éteint comme d'habitude.
+  void _keepAwake() {
+    final channel = current;
+    final watched = channel != null && (!channel.isMusic || _watching);
+    unawaited(_awake.set(watched && player.state.playing));
+  }
+
   @override
   void dispose() {
+    unawaited(_awake.set(false));
     _timer.cancel();
     _equalizerTimer?.cancel();
     equalizer.dispose();

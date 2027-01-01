@@ -2,4 +2,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /// Identique à la version de pubspec.yaml (vérifié par un test).
-const appVersion = '0.11.2';
+const appVersion = '0.11.3';
