@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'gamepad.dart';
+import 'guide_page.dart';
 import 'models.dart';
 import 'player_page.dart';
 import 'player_service.dart';
@@ -40,6 +41,21 @@ class _HomePageState extends State<HomePage> {
   void _openSources() {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => SourcesPage(state: state),
+    ));
+  }
+
+  void _openGuide() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => GuidePage(
+        state: state,
+        isPlaying: (channel) => player.current?.key == channel.key,
+        onOpen: (channel, channels, label) {
+          if (player.current?.key != channel.key || player.error != null) {
+            player.play(channel, channels, label: label);
+          }
+          _openPlayer();
+        },
+      ),
     ));
   }
 
@@ -79,7 +95,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([state, player]),
+      listenable: Listenable.merge([state, player, state.guide]),
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 800;
@@ -88,6 +104,12 @@ class _HomePageState extends State<HomePage> {
               leading: HomeLogo.of(context),
               title: Text(state.active?.name ?? 'Xtream et playlists'),
               actions: [
+                if (state.playlist != null)
+                  TextButton.icon(
+                    onPressed: _openGuide,
+                    icon: const Icon(Icons.calendar_view_week),
+                    label: const Text('Programme'),
+                  ),
                 IconButton(
                   tooltip: 'Actualiser',
                   onPressed: state.active == null || state.loading
@@ -223,7 +245,7 @@ class _HomePageState extends State<HomePage> {
               )
             : ListView.builder(
                 itemCount: visible.length,
-                itemExtent: 60,
+                itemExtent: 68,
                 itemBuilder: (context, index) {
                   final channel = visible[index];
                   return PadHandler(
@@ -240,13 +262,14 @@ class _HomePageState extends State<HomePage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    subtitle: channel.group.isEmpty
-                        ? null
-                        : Text(
-                            channel.group,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                    subtitle: currentProgramme(state.guide, channel) ??
+                        (channel.group.isEmpty
+                            ? null
+                            : Text(
+                                channel.group,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )),
                     trailing: IconButton(
                       tooltip: 'Favori',
                       onPressed: () => state.toggleFavorite(channel),

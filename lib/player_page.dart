@@ -9,6 +9,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'channel_panel.dart';
 import 'equalizer_panel.dart';
 import 'gamepad.dart';
+import 'guide_page.dart';
 import 'models.dart';
 import 'player_service.dart';
 import 'themes.dart';
@@ -23,7 +24,7 @@ class PlayerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: player,
+      listenable: Listenable.merge([player, player.guide]),
       builder: (context, _) {
         final channel = player.current;
         if (channel == null || channel.isMusic) {
@@ -56,6 +57,7 @@ class PlayerView extends StatelessWidget {
           if (onExpand != null)
             ListTile(
               title: Text(channel.title, overflow: TextOverflow.ellipsis),
+              subtitle: currentProgramme(player.guide, channel),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 EqualizerButton(equalizer: player.equalizer),
                 IconButton(
@@ -225,8 +227,34 @@ class _PlayerPageState extends State<PlayerPage> {
         appBar: AppBar(
           toolbarHeight: 48,
           title: ListenableBuilder(
-            listenable: player,
-            builder: (_, __) => Text(player.current?.title ?? ''),
+            listenable: Listenable.merge([player, player.guide]),
+            builder: (context, _) {
+              final channel = player.current;
+              final programme =
+                  channel == null ? null : player.guide?.current(channel);
+              final title = Text(
+                channel?.title ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              );
+              if (programme == null) return title;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DefaultTextStyle.merge(
+                    style: const TextStyle(fontSize: 16, height: 1.2),
+                    child: title,
+                  ),
+                  Text(
+                    programme.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              );
+            },
           ),
           actions: [
             ListenableBuilder(

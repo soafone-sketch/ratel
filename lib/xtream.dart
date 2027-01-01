@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'models.dart';
+import 'xmltv.dart';
 
 /// Erreur affichable telle quelle : ne contient ni adresse ni identifiant.
 class SourceException implements Exception {
@@ -162,6 +163,41 @@ class XtreamClient {
             group: series.title,
           ),
     ];
+  }
+
+  /// Prochains programmes d'une seule chaîne.
+  Future<List<Programme>> shortGuide(Channel channel) async {
+    final id = Uri.parse(channel.url).pathSegments.last.split('.').first;
+    final data = await _get({
+      'action': 'get_short_epg',
+      'stream_id': id,
+      'limit': '20',
+    });
+    final raw = data is Map ? data['epg_listings'] : null;
+    return tidy([
+      for (final e in _maps(raw))
+        if ((
+          int.tryParse(_text(e['start_timestamp'])),
+          int.tryParse(_text(e['stop_timestamp'])),
+        )
+            case (final int start, final int stop))
+          Programme(
+            start: start,
+            stop: stop,
+            title: _base64(e['title']),
+            description: _base64(e['description']),
+          ),
+    ]);
+  }
+
+  /// Xtream code les textes du guide en base 64.
+  static String _base64(dynamic value) {
+    final text = _text(value);
+    try {
+      return utf8.decode(base64.decode(text)).trim();
+    } on FormatException {
+      return text;
+    }
   }
 
   static Iterable<Map<dynamic, dynamic>> _maps(dynamic value) =>

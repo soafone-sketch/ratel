@@ -1,5 +1,11 @@
 # Versions
 
+## 0.9.0
+
+- TV : écran Programme, avec ce qui passe maintenant et les 24 heures suivantes
+  sur vos chaînes favorites, toutes les chaînes ou un groupe
+- TV : programme en cours affiché sous le nom de chaque chaîne
+
 ## 0.8.0
 
 - Mises à jour automatiques : RATEL annonce les nouvelles versions et les
